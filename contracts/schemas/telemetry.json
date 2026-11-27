@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aqua-quality.local/schemas/telemetry.json",
+  "title": "Device -> backend live raw measurement record (aqua/<dev>/telemetry)",
+  "allOf": [
+    {
+      "$ref": "common.json#/$defs/envelopeBase"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "telemetry"
+    },
+    "payload": {
+      "$ref": "common.json#/$defs/telemetryPayload"
+    }
+  }
+}

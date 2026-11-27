@@ -1,0 +1,30 @@
+{
+  "name": "aqua-quality-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AQua Quality VPS backend: MQTT ingestion, MongoDB persistence, REST history, coordinated reset. Intelligence runs on the ESP32.",
+  "type": "module",
+  "main": "dist/src/main.js",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/src/main.js",
+    "test": "npm run build && node --test --test-concurrency=1 \"dist/test/**/*.test.js\"",
+    "test:unit": "npm run build && node --test \"dist/test/unit/*.test.js\"",
+    "test:smoke": "npm run build && node --test \"dist/test/smoke/*.test.js\""
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "fastify": "5.12.8",
+    "mongodb": "7.9.1",
+    "mqtt": "5.16.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "aedes": "1.2.0",
+    "mongodb-memory-server": "11.4.0",
+    "typescript": "5.9.3"
+  }
+}

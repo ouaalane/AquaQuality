@@ -1,0 +1,32 @@
+# AQua Quality — Mosquitto ACL (contract §2). Example rendered for device "aqua-01".
+# install.sh regenerates /etc/mosquitto/aqua.acl for every id in AQUA_DEVICE_IDS via scripts/render-acl.sh.
+# Anything not granted is denied.
+
+# --- backend service identity
+user aqua-backend
+topic read aqua/+/telemetry
+topic read aqua/+/sync
+topic read aqua/+/forecast
+topic read aqua/+/status
+topic read aqua/+/config/ack
+topic read aqua/+/reset/ack
+topic write aqua/+/ack
+topic write aqua/+/config
+topic write aqua/+/reset
+topic write aqua/+/live/#
+
+# --- browser dashboard identity: READ-ONLY live state (credentials are not secret)
+user aqua-dashboard
+topic read aqua/+/live/#
+
+# --- device aqua-01
+user aqua-device-aqua-01
+topic write aqua/aqua-01/telemetry
+topic write aqua/aqua-01/sync
+topic write aqua/aqua-01/forecast
+topic write aqua/aqua-01/status
+topic write aqua/aqua-01/config/ack
+topic write aqua/aqua-01/reset/ack
+topic read aqua/aqua-01/ack
+topic read aqua/aqua-01/config
+topic read aqua/aqua-01/reset

@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aqua-quality.local/schemas/summary.json",
+  "title": "Compacted summary item carried inside a sync batch",
+  "$ref": "common.json#/$defs/summaryItem"
+}

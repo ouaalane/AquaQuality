@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aqua-quality.local/schemas/ack.json",
+  "title": "Backend -> device application (durable) ACK (aqua/<dev>/ack)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "kind",
+    "deviceId",
+    "generation",
+    "ackFor",
+    "messageId",
+    "results"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "kind": {
+      "const": "ack"
+    },
+    "deviceId": {
+      "$ref": "common.json#/$defs/deviceId"
+    },
+    "generation": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "ackFor": {
+      "enum": [
+        "telemetry",
+        "sync",
+        "forecast"
+      ]
+    },
+    "messageId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 96
+    },
+    "results": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "outcome",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 96
+          },
+          "outcome": {
+            "enum": [
+              "persisted",
+              "duplicate",
+              "obsolete",
+              "rejected",
+              "retry"
+            ]
+          },
+          "reason": {
+            "$ref": "common.json#/$defs/stringOrNull"
+          },
+          "forecastSeq": {
+            "$ref": "common.json#/$defs/uint32"
+          }
+        }
+      }
+    }
+  }
+}

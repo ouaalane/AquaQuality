@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aqua-quality.local/schemas/live_status.json",
+  "title": "Backend -> browser device/connectivity status (aqua/<dev>/live/status, retained)",
+  "type": "object",
+  "required": [
+    "v",
+    "kind",
+    "deviceId",
+    "publishedAt",
+    "online",
+    "lastSeenAt",
+    "device",
+    "activeProfile",
+    "pendingConfig",
+    "reset"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "kind": {
+      "const": "live_status"
+    },
+    "deviceId": {
+      "$ref": "common.json#/$defs/deviceId"
+    },
+    "publishedAt": {
+      "$ref": "common.json#/$defs/isoTime"
+    },
+    "online": {
+      "type": "boolean"
+    },
+    "lastSeenAt": {
+      "$ref": "common.json#/$defs/isoTimeOrNull"
+    },
+    "device": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "common.json#/$defs/statusPayload"
+        }
+      ]
+    },
+    "activeProfile": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "profileId",
+            "profileVersion",
+            "sessionId",
+            "generation",
+            "approvedHorizonDays"
+          ],
+          "properties": {
+            "profileId": {
+              "anyOf": [
+                {
+                  "$ref": "common.json#/$defs/profileId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "profileVersion": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "sessionId": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "generation": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "approvedHorizonDays": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "pendingConfig": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "requestId",
+            "profileId",
+            "requestedAt",
+            "state"
+          ],
+          "properties": {
+            "requestId": {
+              "type": "string"
+            },
+            "profileId": {
+              "anyOf": [
+                {
+                  "$ref": "common.json#/$defs/profileId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "approvedHorizonDays": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "requestedAt": {
+              "$ref": "common.json#/$defs/isoTime"
+            },
+            "state": {
+              "enum": [
+                "pending",
+                "rejected"
+              ]
+            },
+            "reason": {
+              "$ref": "common.json#/$defs/stringOrNull"
+            }
+          }
+        }
+      ]
+    },
+    "reset": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "resetId",
+            "state"
+          ],
+          "properties": {
+            "resetId": {
+              "type": "string"
+            },
+            "state": {
+              "enum": [
+                "pending",
+                "device_applied",
+                "applied",
+                "failed"
+              ]
+            },
+            "generation": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "message": {
+              "$ref": "common.json#/$defs/stringOrNull"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

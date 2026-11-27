@@ -1,0 +1,9 @@
+[Unit]
+Description=AQua Quality MongoDB backup (mongodump)
+After=mongod.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/aqua/deploy/scripts/backup.sh
+Nice=10
+IOSchedulingClass=idle

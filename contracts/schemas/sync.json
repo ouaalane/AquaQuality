@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aqua-quality.local/schemas/sync.json",
+  "title": "Device -> backend bounded backfill batch (aqua/<dev>/sync), at most 10 items in total",
+  "allOf": [
+    {
+      "$ref": "common.json#/$defs/envelopeBase"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "sync"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "batchId",
+        "records",
+        "summaries"
+      ],
+      "properties": {
+        "batchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "records": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "common.json#/$defs/telemetryPayload"
+          }
+        },
+        "summaries": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "common.json#/$defs/summaryItem"
+          }
+        }
+      }
+    }
+  }
+}

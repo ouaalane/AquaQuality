@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aqua-quality.local/schemas/config_ack.json",
+  "title": "Device -> backend configuration acknowledgement (aqua/<dev>/config/ack)",
+  "allOf": [
+    {
+      "$ref": "common.json#/$defs/envelopeBase"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "config_ack"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "requestId",
+        "outcome",
+        "reason",
+        "profileId",
+        "profileVersion",
+        "sessionId",
+        "generation",
+        "approvedHorizonDays"
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "outcome": {
+          "enum": [
+            "applied",
+            "rejected",
+            "unchanged"
+          ]
+        },
+        "reason": {
+          "$ref": "common.json#/$defs/stringOrNull"
+        },
+        "profileId": {
+          "$ref": "common.json#/$defs/profileId"
+        },
+        "profileVersion": {
+          "$ref": "common.json#/$defs/uint16"
+        },
+        "sessionId": {
+          "$ref": "common.json#/$defs/uint32"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "approvedHorizonDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60
+        }
+      }
+    }
+  }
+}

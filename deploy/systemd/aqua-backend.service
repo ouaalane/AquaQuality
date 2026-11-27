@@ -1,0 +1,49 @@
+[Unit]
+Description=AQua Quality backend (MQTT ingestion, MongoDB persistence, REST API)
+Documentation=file:///opt/aqua/docs/deployment.md
+After=network-online.target mongod.service mosquitto.service
+Wants=network-online.target mongod.service mosquitto.service
+
+[Service]
+Type=simple
+User=aqua
+Group=aqua
+EnvironmentFile=/etc/aqua/aqua.env
+Environment=NODE_ENV=production
+WorkingDirectory=/opt/aqua/backend
+# AQUA_BACKEND_ENTRY is written to /etc/aqua/aqua.env by install.sh (absolute path to the built entry file).
+ExecStart=/usr/bin/node ${AQUA_BACKEND_ENTRY}
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+StateDirectory=aqua
+StateDirectoryMode=0750
+UMask=0027
+LimitNOFILE=8192
+
+# Hardening (Node needs W^X memory for its JIT, so MemoryDenyWriteExecute stays off).
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadWritePaths=/var/lib/aqua
+
+[Install]
+WantedBy=multi-user.target

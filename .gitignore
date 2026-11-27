@@ -1,0 +1,7 @@
+build/
+node_modules/
+backend/dist/
+firmware/AQuaQuality/secrets.h
+*.env
+!*.env.example
+.env

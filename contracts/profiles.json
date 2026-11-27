@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "notice": "PROPOSED DEFAULTS. Membership breakpoints, grades, diagnostic thresholds and recovery margins are editable implementation choices for a prototype. They are informed by the cited guidance where noted but are NOT validated biological or regulatory limits. Edit this file, run `node tools/gen-profiles.mjs`, bump the profile version, rebuild firmware and restart the backend.",
+  "inputOrder": ["ph", "temperature", "tds", "turbidity"],
+  "units": { "ph": "pH", "temperature": "degC", "tds": "ppm", "turbidity": "NTU" },
+  "output": {
+    "domain": [0, 100],
+    "resolution": 1,
+    "sets": [
+      { "name": "bad",       "mf": [0, 0, 10, 25] },
+      { "name": "poor",      "mf": [15, 30, 30, 45] },
+      { "name": "fair",      "mf": [35, 50, 50, 65] },
+      { "name": "good",      "mf": [55, 70, 70, 85] },
+      { "name": "excellent", "mf": [75, 90, 100, 100] }
+    ],
+    "consequentPolicy": "grade-count-v1: c2=#inputs in a grade-2 term, c1=#inputs in a grade-1 term. c2>=2 -> bad; c2==1 && c1>=1 -> bad; c2==1 -> poor; c1>=3 -> poor; c1==2 -> fair; c1==1 -> good; else excellent",
+    "severityFromIndex": { "normalMin": 60, "warningMin": 35 }
+  },
+  "profiles": [
+    {
+      "id": "normal_water",
+      "version": 1,
+      "label": "Normal Water",
+      "summary": "General physicochemical monitoring of fresh water. Not a drinking-water certification.",
+      "limitations": [
+        "No microbiological, chemical-contaminant, chlorine or heavy-metal measurement: never indicates potable or pathogen-free water.",
+        "Low-cost optical turbidity probes may not resolve the sub-1 NTU range recommended for treated drinking water."
+      ],
+      "inputs": {
+        "ph":          { "terms": [ { "name": "low", "mf": [null, null, 6.0, 6.8], "grade": 2 }, { "name": "optimal", "mf": [6.0, 6.8, 8.2, 9.0], "grade": 0 }, { "name": "high", "mf": [8.2, 9.0, null, null], "grade": 2 } ] },
+        "temperature": { "terms": [ { "name": "cold", "mf": [null, null, 2, 6], "grade": 1 }, { "name": "normal", "mf": [2, 6, 25, 30], "grade": 0 }, { "name": "warm", "mf": [25, 30, null, null], "grade": 1 } ] },
+        "tds":         { "terms": [ { "name": "low", "mf": [null, null, 300, 600], "grade": 0 }, { "name": "moderate", "mf": [300, 600, 900, 1200], "grade": 1 }, { "name": "high", "mf": [900, 1200, null, null], "grade": 2 } ] },
+        "turbidity":   { "terms": [ { "name": "clear", "mf": [null, null, 2, 5], "grade": 0 }, { "name": "slight", "mf": [2, 5, 15, 25], "grade": 1 }, { "name": "turbid", "mf": [15, 25, null, null], "grade": 2 } ] }
+      },
+      "diagnostics": {
+        "ph":          { "warnLow": 6.5, "warnHigh": 8.5, "critLow": 6.0, "critHigh": 9.0, "margin": 0.1 },
+        "temperature": { "warnLow": 2.0, "warnHigh": 25.0, "critLow": null, "critHigh": 35.0, "margin": 0.5 },
+        "tds":         { "warnLow": null, "warnHigh": 600, "critLow": null, "critHigh": 1000, "margin": 20 },
+        "turbidity":   { "warnLow": null, "warnHigh": 5.0, "critLow": null, "critHigh": 25.0, "margin": 0.5 }
+      },
+      "sources": [
+        "WHO Guidelines for Drinking-water Quality, 4th ed. incorporating the 1st and 2nd addenda (2022): pH has no health-based guideline value (operational range commonly 6.5-8.5); TDS palatability bands (<600 mg/L generally good, >1000 mg/L increasingly unacceptable); turbidity ideally <1 NTU, >4-5 NTU visible (WHO 2017 turbidity technical brief).",
+        "US EPA National Secondary Drinking Water Regulations: pH 6.5-8.5, TDS 500 mg/L (aesthetic, non-enforceable).",
+        "Temperature thresholds are provisional design choices (warm water favours microbial regrowth); not a published limit."
+      ]
+    },
+    {
+      "id": "aquarium",
+      "version": 1,
+      "label": "Aquarium",
+      "summary": "Representative tropical freshwater community aquarium prototype ranges.",
+      "limitations": [
+        "Species tolerances vary widely; no species, salinity, ammonia, nitrite, nitrate or dissolved-oxygen input exists. Ranges are representative prototype values, not universal biological safety limits.",
+        "Not suitable for marine/reef aquaria without a different profile."
+      ],
+      "inputs": {
+        "ph":          { "terms": [ { "name": "low", "mf": [null, null, 6.0, 6.5], "grade": 2 }, { "name": "optimal", "mf": [6.0, 6.5, 7.8, 8.3], "grade": 0 }, { "name": "high", "mf": [7.8, 8.3, null, null], "grade": 2 } ] },
+        "temperature": { "terms": [ { "name": "cold", "mf": [null, null, 21, 24], "grade": 2 }, { "name": "normal", "mf": [21, 24, 28, 31], "grade": 0 }, { "name": "hot", "mf": [28, 31, null, null], "grade": 2 } ] },
+        "tds":         { "terms": [ { "name": "low", "mf": [null, null, 50, 100], "grade": 1 }, { "name": "optimal", "mf": [50, 100, 400, 600], "grade": 0 }, { "name": "high", "mf": [400, 600, null, null], "grade": 2 } ] },
+        "turbidity":   { "terms": [ { "name": "clear", "mf": [null, null, 3, 10], "grade": 0 }, { "name": "slight", "mf": [3, 10, 15, 25], "grade": 1 }, { "name": "turbid", "mf": [15, 25, null, null], "grade": 2 } ] }
+      },
+      "diagnostics": {
+        "ph":          { "warnLow": 6.5, "warnHigh": 7.8, "critLow": 6.0, "critHigh": 8.3, "margin": 0.1 },
+        "temperature": { "warnLow": 24.0, "warnHigh": 28.0, "critLow": 21.0, "critHigh": 31.0, "margin": 0.3 },
+        "tds":         { "warnLow": 100, "warnHigh": 400, "critLow": null, "critHigh": 600, "margin": 10 },
+        "turbidity":   { "warnLow": null, "warnHigh": 10.0, "critLow": null, "critHigh": 25.0, "margin": 1.0 }
+      },
+      "sources": [
+        "Samanta et al. (2026) Table 4 aquarium criteria (pH 6.0-8.0, turbidity 0-10 NTU, TDS 100-400 ppm, 24-28 degC) used as a starting point, not as validated limits.",
+        "Warning/critical split and margins are provisional design choices for a representative tropical freshwater community tank."
+      ]
+    },
+    {
+      "id": "aquaculture",
+      "version": 1,
+      "label": "Aquaculture",
+      "summary": "Representative warm-water freshwater pond/tank (e.g. tilapia/carp-type) prototype ranges.",
+      "limitations": [
+        "No dissolved oxygen, ammonia, alkalinity or salinity measurement; species and stocking tolerances vary. Ranges are representative prototype values only.",
+        "TDS above the verified range of a low-range TDS probe is reported as SENSOR_OUT_OF_RANGE, never as normal."
+      ],
+      "inputs": {
+        "ph":          { "terms": [ { "name": "low", "mf": [null, null, 6.0, 6.5], "grade": 2 }, { "name": "optimal", "mf": [6.0, 6.5, 8.5, 9.0], "grade": 0 }, { "name": "high", "mf": [8.5, 9.0, null, null], "grade": 2 } ] },
+        "temperature": { "terms": [ { "name": "cold", "mf": [null, null, 15, 20], "grade": 1 }, { "name": "normal", "mf": [15, 20, 30, 34], "grade": 0 }, { "name": "hot", "mf": [30, 34, null, null], "grade": 2 } ] },
+        "tds":         { "terms": [ { "name": "low", "mf": [null, null, 30, 60], "grade": 1 }, { "name": "optimal", "mf": [30, 60, 800, 1000], "grade": 0 }, { "name": "high", "mf": [800, 1000, null, null], "grade": 2 } ] },
+        "turbidity":   { "terms": [ { "name": "clear", "mf": [null, null, 20, 50], "grade": 0 }, { "name": "moderate", "mf": [20, 50, 60, 100], "grade": 1 }, { "name": "high", "mf": [60, 100, null, null], "grade": 2 } ] }
+      },
+      "diagnostics": {
+        "ph":          { "warnLow": 6.5, "warnHigh": 8.5, "critLow": 6.0, "critHigh": 9.0, "margin": 0.1 },
+        "temperature": { "warnLow": 20.0, "warnHigh": 30.0, "critLow": 15.0, "critHigh": 34.0, "margin": 0.5 },
+        "tds":         { "warnLow": 60, "warnHigh": 800, "critLow": null, "critHigh": 1000, "margin": 20 },
+        "turbidity":   { "warnLow": null, "warnHigh": 50.0, "critLow": null, "critHigh": 100.0, "margin": 3.0 }
+      },
+      "sources": [
+        "US EPA National Recommended Water Quality Criteria – Aquatic Life: pH 6.5-9.0 (freshwater, continuous).",
+        "FAO aquaculture extension material on pond water quality (warm-water species): temperature and turbidity bands used as provisional, species-dependent design choices."
+      ]
+    },
+    {
+      "id": "swimming_pool",
+      "version": 1,
+      "label": "Swimming Pool",
+      "summary": "Physicochemical indicators for a chlorinated freshwater pool.",
+      "limitations": [
+        "No free/combined chlorine, cyanuric acid or microbiological measurement: the system cannot assess disinfection and never indicates a pool is safe.",
+        "The low-cost turbidity probe cannot resolve the <0.5 NTU recommendation; the TDS probe range may be insufficient for pool TDS. Both are flagged as SENSOR_RANGE_INSUFFICIENT."
+      ],
+      "inputs": {
+        "ph":          { "terms": [ { "name": "low", "mf": [null, null, 7.0, 7.2], "grade": 2 }, { "name": "optimal", "mf": [7.0, 7.2, 7.8, 8.0], "grade": 0 }, { "name": "high", "mf": [7.8, 8.0, null, null], "grade": 2 } ] },
+        "temperature": { "terms": [ { "name": "cold", "mf": [null, null, 20, 24], "grade": 1 }, { "name": "normal", "mf": [20, 24, 30, 35], "grade": 0 }, { "name": "hot", "mf": [30, 35, null, null], "grade": 2 } ] },
+        "tds":         { "terms": [ { "name": "low", "mf": [null, null, 1000, 1500], "grade": 0 }, { "name": "moderate", "mf": [1000, 1500, 2000, 3000], "grade": 1 }, { "name": "high", "mf": [2000, 3000, null, null], "grade": 2 } ] },
+        "turbidity":   { "terms": [ { "name": "clear", "mf": [null, null, 0.5, 1.5], "grade": 0 }, { "name": "slight", "mf": [0.5, 1.5, 2.0, 3.0], "grade": 1 }, { "name": "turbid", "mf": [2.0, 3.0, null, null], "grade": 2 } ] }
+      },
+      "diagnostics": {
+        "ph":          { "warnLow": 7.2, "warnHigh": 7.8, "critLow": 7.0, "critHigh": 8.0, "margin": 0.05 },
+        "temperature": { "warnLow": 20.0, "warnHigh": 30.0, "critLow": null, "critHigh": 35.0, "margin": 0.5 },
+        "tds":         { "warnLow": null, "warnHigh": 1500, "critLow": null, "critHigh": 3000, "margin": 30 },
+        "turbidity":   { "warnLow": null, "warnHigh": 0.5, "critLow": null, "critHigh": 3.0, "margin": 0.1 }
+      },
+      "sources": [
+        "WHO Guidelines for Safe Recreational Water Environments, Vol. 2 (2006): pH 7.2-7.8 for chlorine disinfectants; turbidity should be low (<0.5 NTU suggested); TDS increase over source water limited (commonly cited 1000 mg/L above fill water).",
+        "Temperature and TDS absolute thresholds are provisional design choices because fill-water TDS is not measured."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aqua-quality.local/schemas/live_telemetry.json",
+  "title": "Backend -> browser committed latest telemetry (aqua/<dev>/live/telemetry, retained)",
+  "type": "object",
+  "required": [
+    "v",
+    "kind",
+    "deviceId",
+    "generation",
+    "sessionId",
+    "publishedAt",
+    "record",
+    "receivedAt",
+    "simulated"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "kind": {
+      "const": "live_telemetry"
+    },
+    "deviceId": {
+      "$ref": "common.json#/$defs/deviceId"
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sessionId": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "publishedAt": {
+      "$ref": "common.json#/$defs/isoTime"
+    },
+    "record": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "common.json#/$defs/telemetryPayload"
+        }
+      ]
+    },
+    "receivedAt": {
+      "$ref": "common.json#/$defs/isoTimeOrNull"
+    },
+    "simulated": {
+      "type": "boolean"
+    }
+  }
+}
