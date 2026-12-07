@@ -3,8 +3,8 @@
 //
 // NOTE: MQTT credentials delivered to a browser are NOT secrets. The dashboard
 // broker identity is restricted by the Mosquitto ACL to READ-ONLY access on
-// aqua/+/live/#. Leave mqttPassword empty to have the dashboard ask for it once
-// (it is then kept in this browser's localStorage).
+// aqua/+/telemetry, aqua/+/forecast and aqua/+/status. Leave mqttPassword empty to
+// have the dashboard ask for it once (it is then kept in this browser's localStorage).
 window.AQUA_CONFIG = {
   deviceId: 'aqua-01',
   apiBase: '/api',
@@ -13,8 +13,8 @@ window.AQUA_CONFIG = {
   mqttPath: '/mqtt',
   mqttUsername: 'aqua-dashboard',
   mqttPassword: '',
-  // Freshness thresholds (seconds). Telemetry is produced every 60 s, forecasts every 15 min.
+  // Freshness thresholds (seconds). Telemetry is produced every 60 s, forecasts every hour.
   staleTelemetrySec: 180,
-  staleForecastSec: 2700,
-  deviceOfflineSec: 300,
+  staleForecastSec: 7200,
+  deviceOfflineSec: 180,
 };

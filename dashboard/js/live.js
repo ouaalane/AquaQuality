@@ -1,8 +1,10 @@
 // Live updates via MQTT.js over WebSocket (through Nginx at /mqtt).
-// The dashboard identity is READ-ONLY: it only subscribes to aqua/<dev>/live/#.
-// Retained messages describe the last committed state, not current connectivity.
+// The dashboard identity is READ-ONLY: it subscribes to the device topics
+// aqua/<dev>/telemetry, aqua/<dev>/forecast and aqua/<dev>/status (contracts/README.md).
+// Retained messages (forecast, status) describe the last known state, not current connectivity.
 
 const PW_KEY = 'aqua.mqttPassword';
+const KINDS = ['telemetry', 'forecast', 'status'];
 
 export function storedMqttPassword() {
   try { return localStorage.getItem(PW_KEY) || ''; } catch { return ''; }
@@ -19,7 +21,7 @@ export function brokerUrl(cfg) {
 
 /**
  * @param {object} cfg runtime config
- * @param {{onState:(s:string, detail?:string)=>void, onMessage:(kind:string, payload:object, retained:boolean)=>void}} handlers
+ * @param {{onState:(s:string, detail?:string)=>void, onMessage:(kind:string, msg:object)=>void}} handlers
  */
 export function connectLive(cfg, password, handlers) {
   const lib = window.mqtt;
@@ -27,7 +29,7 @@ export function connectLive(cfg, password, handlers) {
     handlers.onState('error', 'MQTT.js bundle missing (dashboard/vendor/mqtt.min.js)');
     return { close() {} };
   }
-  const prefix = `aqua/${cfg.deviceId}/live/`;
+  const prefix = `aqua/${cfg.deviceId}/`;
   let attempt = 0;
   let closed = false;
   handlers.onState('connecting');
@@ -44,7 +46,7 @@ export function connectLive(cfg, password, handlers) {
 
   client.on('connect', () => {
     attempt = 0;
-    client.subscribe(`${prefix}#`, { qos: 1 }, (err) => {
+    client.subscribe(KINDS.map((k) => prefix + k), { qos: 1 }, (err) => {
       if (err) handlers.onState('error', `Subscription refused: ${err.message}`);
       else handlers.onState('connected');
     });
@@ -62,15 +64,14 @@ export function connectLive(cfg, password, handlers) {
     const auth = /not authori[sz]ed|bad user ?name or password|connection refused/i.test(msg);
     handlers.onState(auth ? 'auth_error' : 'error', msg);
   });
-  client.on('message', (topic, buf, packet) => {
-    if (!topic.startsWith(prefix)) return;
-    const kind = topic.slice(prefix.length); // telemetry | forecast | status | reset
+  client.on('message', (topic, buf) => {
+    const kind = topic.slice(prefix.length);
+    if (!topic.startsWith(prefix) || !KINDS.includes(kind)) return;
     if (!buf || buf.length === 0) return; // cleared retained message
-    let payload;
-    try { payload = JSON.parse(new TextDecoder().decode(buf)); } catch { return; }
-    if (!payload || typeof payload !== 'object' || payload.v !== 1) return;
-    if (payload.deviceId && payload.deviceId !== cfg.deviceId) return;
-    handlers.onMessage(kind, payload, Boolean(packet?.retain));
+    let msg;
+    try { msg = JSON.parse(new TextDecoder().decode(buf)); } catch { return; }
+    if (!msg || typeof msg !== 'object' || msg.deviceId !== cfg.deviceId) return;
+    handlers.onMessage(kind, msg);
   });
 
   return {

@@ -1,0 +1,1817 @@
+[
+  {
+    "title": "Page de garde",
+    "chapter": "",
+    "kind": "cover",
+    "items": []
+  },
+  {
+    "title": "Remerciements",
+    "chapter": "",
+    "kind": "front",
+    "items": [
+      [
+        "p",
+        "Nous remercions notre professeur encadrant, Abdelmoula Abouhilal, pour son accompagnement et ses remarques au cours de la réalisation d’AQuaQuality. Ses orientations nous ont aidés à relier les choix de conception aux objectifs du projet."
+      ],
+      [
+        "p",
+        "Nous adressons également nos remerciements aux enseignants de la Faculté des Sciences Semlalia pour les connaissances acquises en électronique, en informatique et en réseau. Ce projet nous a permis de réunir ces domaines dans une réalisation commune."
+      ],
+      [
+        "p",
+        "Nous remercions les personnes qui ont facilité le montage et les essais, ainsi que nos familles pour leur soutien. Enfin, nous remercions les membres du jury pour l’attention accordée à l’évaluation de ce travail."
+      ]
+    ]
+  },
+  {
+    "title": "Résumé",
+    "chapter": "",
+    "kind": "front",
+    "items": [
+      [
+        "p",
+        "AQua Quality est un prototype IoT de surveillance de l’eau qui associe diagnostic local et prévision de dépassement de seuils. Il répond au besoin de suivre plusieurs paramètres sans rendre la décision dépendante d’un serveur distant. Un ESP32 acquiert le pH, la température, le TDS, la turbidité et un indicateur local de niveau. La logique floue de Mamdani combine quatre entrées pour produire un indice de 0 à 100, complété par des diagnostics explicites selon quatre profils environnementaux."
+      ],
+      [
+        "p",
+        "La prévision utilise vingt modèles Random Forest entraînés hors ligne sur des données publiques ou simulées. Les modèles sont exportés sur microSD puis exécutés sur l’ESP32 par lecture progressive des arbres. MQTT, Node.js/Fastify et MongoDB assurent les échanges et la conservation ; un tableau de bord présente mesures, historique et prévisions."
+      ],
+      [
+        "p",
+        "Deux exécutions matérielles sur historique de démonstration rapportent 681 et 684 ms pour une prévision à 24 h. Sur le test USGS, la MAE du TDS à 24 h atteint 19,90 ppm contre 22,54 ppm pour la persistance. Six modèles satisfont le critère interne de disponibilité, dont trois entraînés sur simulation. Ces résultats établissent une intégration fonctionnelle et une évaluation sur sources externes, sans démontrer la précision sur l’eau du prototype. L’étalonnage, la collecte prolongée et la sécurisation réseau restent à compléter."
+      ],
+      [
+        "p",
+        "<b>Mots-clés :</b> IoT ; Edge Computing ; ESP32 ; Mamdani ; Random Forest ; TinyML ; MQTT ; anomalies ; qualité de l’eau."
+      ]
+    ]
+  },
+  {
+    "title": "Abstract",
+    "chapter": "",
+    "kind": "front",
+    "items": [
+      [
+        "p",
+        "AQua Quality is an IoT water-monitoring prototype combining local assessment with predicted threshold crossings. It addresses the need to monitor several parameters while keeping decision making independent of a remote server. An ESP32 acquires pH, temperature, TDS, turbidity and local immersion information. A Mamdani fuzzy system combines four inputs into a 0–100 index, supplemented by explicit diagnostics for four environmental profiles."
+      ],
+      [
+        "p",
+        "Forecasting uses twenty Random Forest models trained offline on public measurements or simulated series. The models are exported to microSD and executed on the ESP32 by streaming individual trees. MQTT, Node.js/Fastify and MongoDB support communication and storage. A web dashboard provides access to current measurements, history and forecasts."
+      ],
+      [
+        "p",
+        "Two hardware runs using demonstration history report 681 and 684 ms for a 24-hour forecast. On the USGS test source, 24-hour TDS MAE is 19.90 ppm versus 22.54 ppm for persistence. Six models meet the internal availability criterion, including three trained on simulated data. The evidence supports functional integration and evaluation on external sources, but does not establish accuracy on water measured by this prototype. Traceable calibration, extended acquisition and secure communication remain necessary."
+      ],
+      [
+        "p",
+        "<b>Keywords:</b> IoT; Edge Computing; ESP32; Mamdani fuzzy logic; Random Forest; TinyML; MQTT; anomaly monitoring; water quality."
+      ]
+    ]
+  },
+  {
+    "title": "Liste des acronymes",
+    "chapter": "",
+    "kind": "front",
+    "items": [
+      [
+        "table",
+        "",
+        [
+          "Sigle",
+          "Signification"
+        ],
+        [
+          [
+            "ADC",
+            "Convertisseur analogique-numérique"
+          ],
+          [
+            "API",
+            "Application Programming Interface"
+          ],
+          [
+            "CRC",
+            "Cyclic Redundancy Check"
+          ],
+          [
+            "GPIO",
+            "General Purpose Input/Output"
+          ],
+          [
+            "I²C",
+            "Inter-Integrated Circuit"
+          ],
+          [
+            "IoT",
+            "Internet of Things"
+          ],
+          [
+            "JSON",
+            "JavaScript Object Notation"
+          ],
+          [
+            "LCD",
+            "Liquid Crystal Display"
+          ],
+          [
+            "MAE",
+            "Mean Absolute Error — erreur absolue moyenne"
+          ],
+          [
+            "MQTT",
+            "Message Queuing Telemetry Transport"
+          ],
+          [
+            "NTP",
+            "Network Time Protocol"
+          ],
+          [
+            "NTU / FNU",
+            "Unités de turbidité associées à des méthodes optiques différentes"
+          ],
+          [
+            "ppm",
+            "Parties par million ; convention utilisée pour le TDS"
+          ],
+          [
+            "QoS",
+            "Quality of Service"
+          ],
+          [
+            "RF",
+            "Random Forest"
+          ],
+          [
+            "RMSE",
+            "Root Mean Squared Error"
+          ],
+          [
+            "SPI",
+            "Serial Peripheral Interface"
+          ],
+          [
+            "TDS",
+            "Total Dissolved Solids"
+          ],
+          [
+            "TinyML",
+            "Apprentissage automatique exécuté sur des dispositifs à ressources limitées"
+          ],
+          [
+            "TLS",
+            "Transport Layer Security"
+          ],
+          [
+            "WS / WSS",
+            "WebSocket / WebSocket sécurisé"
+          ]
+        ],
+        [
+          70,
+          345
+        ]
+      ],
+      [
+        "note",
+        "Le terme TinyML désigne ici l’inférence de modèles Random Forest sur microcontrôleur. Le projet utilise un moteur C++ dédié, sans TensorFlow Lite et sans apprentissage sur l’ESP32."
+      ]
+    ]
+  },
+  {
+    "title": "Table des matières",
+    "chapter": "",
+    "kind": "toc",
+    "items": []
+  },
+  {
+    "title": "Liste des figures et des tableaux",
+    "chapter": "",
+    "kind": "lists",
+    "items": []
+  },
+  {
+    "title": "Introduction générale",
+    "chapter": "Introduction générale",
+    "kind": "body",
+    "items": [
+      [
+        "p",
+        "La surveillance d’un aquarium, d’un bassin d’élevage ou d’une installation expérimentale nécessite d’observer plusieurs paramètres à des moments différents. Un contrôle ponctuel décrit une situation, mais permet difficilement de retrouver une dérive ou d’anticiper un dépassement. Les dispositifs connectés améliorent la fréquence de lecture et l’accès aux données ; leur intérêt dépend cependant de la qualité des mesures et de leur capacité à interpréter les informations."
+      ],
+      [
+        "p",
+        "Une architecture qui transmet toutes les valeurs à un serveur laisse la décision dépendre du réseau. AQua Quality place au contraire deux traitements sur l’ESP32 : une logique floue pour l’état actuel, et une forêt aléatoire pour l’évolution future. Le serveur conserve et distribue leurs résultats. Cette séparation constitue le choix central du projet, dont les conditions de fonctionnement doivent être vérifiées."
+      ],
+      [
+        "h",
+        "Problématique"
+      ],
+      [
+        "p",
+        "Comment concevoir un système IoT capable de surveiller les paramètres physicochimiques de l’eau, de détecter leurs anomalies et d’anticiper les dépassements à l’aide de traitements embarqués, tout en maintenant les fonctions essentielles lorsque la connexion Internet est interrompue ?"
+      ],
+      [
+        "p",
+        "La réponse proposée combine cinq voies de mesure, quatre profils environnementaux, un diagnostic explicable, des prévisions numériques, un stockage local et une interface distante. Le travail porte sur l’intégration de ces éléments et sur leur évaluation dans les conditions disponibles. Il ne vise pas une certification de potabilité : les microbes, le désinfectant et de nombreux contaminants ne sont pas mesurés."
+      ],
+      [
+        "p",
+        "Le rapport distingue trois niveaux de preuve : l’implémentation examinée dans le code, les observations des essais matériels et les résultats des modèles sur leurs sources de données. Un résultat obtenu sur simulation ou sur une rivière publique ne sera donc pas présenté comme une performance validée dans le récipient du prototype."
+      ],
+      [
+        "p",
+        "Les six chapitres présentent successivement le besoin, l’architecture matérielle, l’intelligence embarquée, les échanges logiciels, la réalisation et les résultats. Les résultats sont accompagnés de leurs conditions d’essai et de leurs limites."
+      ]
+    ]
+  },
+  {
+    "title": "Chapitre I — Contexte et analyse des besoins",
+    "chapter": "Chapitre I — Contexte et analyse des besoins",
+    "kind": "chapter",
+    "items": [
+      [
+        "h",
+        "1.1. Besoin et périmètre"
+      ],
+      [
+        "p",
+        "AQua Quality doit réunir dans un même système les mesures du pH, de la température, du TDS, de la turbidité et du niveau local. L’utilisateur attend une lecture actuelle, une explication des anomalies et un historique. La prévision ajoute une question distincte : à quelle échéance un paramètre pourrait-il franchir une limite du profil actif ?"
+      ],
+      [
+        "p",
+        "L’installation étudiée est un prototype de laboratoire, composé d’une seule carte ESP32. Les profils eau douce naturelle, aquarium, aquaculture et piscine sont des jeux de réglages. Ils ne transforment pas le matériel en instrument universel : la plage d’un capteur et les paramètres non mesurés restent des limites communes."
+      ],
+      [
+        "h",
+        "1.2. Étude de l’existant"
+      ],
+      [
+        "p",
+        "La comparaison du tableau 1 porte sur des familles de solutions, sans attribuer toutes les mêmes caractéristiques à un produit commercial. Le contrôle manuel apporte une mesure ponctuelle ; un suivi IoT apporte une acquisition et une consultation plus régulières. L’apport recherché ici est l’association d’une décision locale et d’une prévision sur la même carte."
+      ],
+      [
+        "table",
+        "Tableau 1 — Comparaison conceptuelle des approches de surveillance.",
+        [
+          "Critère",
+          "Contrôle manuel",
+          "IoT classique",
+          "AQua Quality"
+        ],
+        [
+          [
+            "Acquisition automatique",
+            "Non",
+            "Oui",
+            "Oui"
+          ],
+          [
+            "Consultation distante",
+            "Non",
+            "Généralement",
+            "Tableau de bord"
+          ],
+          [
+            "Diagnostic combiné",
+            "Interprétation humaine",
+            "Variable",
+            "Mamdani + limites"
+          ],
+          [
+            "Prévision",
+            "Non",
+            "Variable",
+            "Random Forest"
+          ],
+          [
+            "Décision hors réseau",
+            "Sans objet",
+            "Variable",
+            "Traitement sur ESP32"
+          ],
+          [
+            "Profils d’usage",
+            "Choix manuel",
+            "Variable",
+            "Quatre profils"
+          ]
+        ],
+        [
+          100,
+          96,
+          96,
+          123
+        ]
+      ],
+      [
+        "p",
+        "L’article de Sharma et al. décrit notamment un ESP32 multicapteur avec une classification embarquée et un service distant. AQua Quality partage l’intérêt d’un traitement local, mais retient des méthodes différentes : une évaluation floue et une régression Random Forest. Les résultats de cet article ne sont pas ceux du présent dispositif."
+      ],
+      [
+        "h",
+        "1.3. Contributions et choix de conception"
+      ],
+      [
+        "p",
+        "La première contribution est la séparation entre état actuel et état futur : les mesures alimentent Mamdani et les diagnostics, tandis que l’historique alimente les modèles prédictifs. La deuxième concerne l’exécution des deux traitements sur l’ESP32. La troisième est la conservation locale, complétée par un mécanisme de reprise réseau. Enfin, les quatre profils réutilisent les mêmes fonctions avec des paramètres distincts."
+      ],
+      [
+        "p",
+        "La logique floue exprime des transitions progressives et conserve une base de règles lisible. Random Forest permet une modélisation non linéaire et un export exploitable par un moteur C++. Ces choix doivent être appréciés sur leurs résultats et leur coût mémoire ; la présence d’intelligence artificielle ne suffit pas à garantir un gain de prévision."
+      ],
+      [
+        "h",
+        "1.4. Exigences fonctionnelles et contraintes"
+      ],
+      [
+        "table",
+        "Tableau 2 — Exigences retenues et état de vérification.",
+        [
+          "ID",
+          "Exigence / valeur retenue",
+          "Vérification disponible"
+        ],
+        [
+          [
+            "F1",
+            "Cinq voies, quatre entrées floues ; lecture toutes les 10 s en essai.",
+            "Configuration et lectures série."
+          ],
+          [
+            "F2",
+            "Indice 0–100 ; 81 règles par profil.",
+            "Code Mamdani et contrôles hôtes."
+          ],
+          [
+            "F3",
+            "LED/buzzer sur Critical ; arrêt après 3 lectures non critiques.",
+            "Code et activation observée."
+          ],
+          [
+            "F4",
+            "Prévision sur ESP32 ; fenêtre d’entrée de 72 h.",
+            "Code et deux exécutions de démonstration."
+          ],
+          [
+            "F5",
+            "Consultation des valeurs, de l’historique et des prévisions.",
+            "Captures et code de l’interface."
+          ],
+          [
+            "NF1",
+            "Un modèle ouvert à la fois ; arbre tamponné sur 4 088 octets.",
+            "Moteur C++ ; essai de parité enregistré."
+          ],
+          [
+            "NF2",
+            "Outbox SD plafonnée à 10 Mio ; reprise 10 lignes toutes les 2 s.",
+            "Lecture du code ; coupure complète à tester."
+          ],
+          [
+            "NF3",
+            "Synchronisation NTP puis secours HTTP si nécessaire.",
+            "Code ; synchronisation observée."
+          ],
+          [
+            "NF4",
+            "Protection réseau pour une installation durable.",
+            "Version observée : WS sans TLS ; objectif non atteint."
+          ]
+        ],
+        [
+          30,
+          221,
+          164
+        ]
+      ],
+      [
+        "p",
+        "La période de 10 s facilite la démonstration ; 60 s reste une possibilité de configuration. Aucun objectif chiffré de précision ne peut être déclaré atteint avant étalonnage. De même, la latence réseau et le taux de livraison demandent une campagne dédiée. Les critères non mesurés seront distingués des fonctions déjà observées."
+      ],
+      [
+        "h",
+        "1.5. Démarche de validation"
+      ],
+      [
+        "p",
+        "Le développement s’appuie sur des tests sur ordinateur puis sur des essais d’intégration. Les sources disponibles sont un compte rendu des 27–28 novembre 2026, des journaux matériels du 5 décembre et des captures des 5–6 décembre. Les dates et les conditions accompagnent les résultats, car certains documents décrivent des états antérieurs du logiciel."
+      ]
+    ]
+  },
+  {
+    "title": "Chapitre II — Architecture et conception matérielle",
+    "chapter": "Chapitre II — Architecture et conception matérielle",
+    "kind": "chapter",
+    "items": [
+      [
+        "h",
+        "2.1. Architecture à quatre couches"
+      ],
+      [
+        "p",
+        "La figure 1 place les traitements dans leur couche d’exécution. La perception fournit les signaux. La couche edge, portée par l’ESP32, convertit les lectures, détermine le diagnostic et exécute les modèles prédictifs. Le réseau transporte les messages ; l’application conserve les observations et fournit les vues utilisateur."
+      ],
+      [
+        "fig",
+        "supplied-2.png",
+        "Figure 1 — Architecture fonctionnelle à quatre couches, à partir du SVG fourni.",
+        365
+      ],
+      [
+        "p",
+        "L’écran, la LED et le buzzer sont commandés localement. La microSD conserve les séries et les modèles. Le navigateur reçoit l’historique par l’API et les mises à jour par MQTT ; ce dernier accès direct au courtier complète les échanges résumés dans la figure. Le serveur ne recalcule pas les prévisions."
+      ],
+      [
+        "h",
+        "2.2. Choix et identification des composants"
+      ],
+      [
+        "p",
+        "Le choix de l’ESP32 associe Wi-Fi intégré et interfaces adaptées aux capteurs. La carte SD évite de placer tous les modèles en mémoire vive. Le tableau 3 distingue les familles reconnues des références qui restent à confirmer ; une mention dans un exemple de fiche technique n’est pas une identification du module photographié."
+      ],
+      [
+        "table",
+        "Tableau 3 — Nomenclature matérielle et caractéristiques utiles.",
+        [
+          "Élément",
+          "Interface / alimentation",
+          "Domaine et statut"
+        ],
+        [
+          [
+            "ESP32 Dev Kit",
+            "GPIO, ADC1, Wi-Fi ; alimentation carte par USB/VIN.",
+            "Variante exacte du module à relever ; entrées ≤ 3,3 V."
+          ],
+          [
+            "pH + carte BNC",
+            "Analogique, GPIO 32 ; alimentation du module à confirmer.",
+            "Électrode conditionnée ; coefficients à étalonner."
+          ],
+          [
+            "DS18B20",
+            "OneWire, GPIO 16 ; alimentation proposée 3,3 V.",
+            "Fiche nominale : ±0,5 °C de −10 à 85 °C ; pas une erreur mesurée ici."
+          ],
+          [
+            "TDS analogique",
+            "GPIO 34 ; alimentation exacte à relever.",
+            "SEN0244 comparable : 0–1 000 ppm ; référence du prototype non confirmée."
+          ],
+          [
+            "Turbidité analogique",
+            "GPIO 35 ; adaptation de tension.",
+            "SEN0189 comparable : sortie jusqu’à 4,5 V."
+          ],
+          [
+            "Bande de niveau",
+            "GPIO 33 ; alimentation proposée 3,3 V.",
+            "Immersion locale sur quelques centimètres."
+          ],
+          [
+            "LCD 1602 + adaptateur",
+            "I²C, GPIO 21/22 ; 5 V prévu.",
+            "Adresse 0x27 observée ; niveaux SDA/SCL à adapter."
+          ],
+          [
+            "microSD + module SPI",
+            "SCK18, MISO19, MOSI23, CS5 ; 5 V au module régulé.",
+            "Carte FAT ; capacité mesurée dans le journal."
+          ],
+          [
+            "LED / buzzer passif",
+            "GPIO 26 / 25.",
+            "Résistance LED ; pilotage sonore par PWM."
+          ]
+        ],
+        [
+          101,
+          166,
+          148
+        ]
+      ],
+      [
+        "plate",
+        [
+          [
+            "component-esp32.jpg",
+            "ESP32"
+          ],
+          [
+            "component-ph.jpg",
+            "Sonde pH + interface"
+          ],
+          [
+            "component-ds18b20.jpg",
+            "DS18B20"
+          ],
+          [
+            "component-tds.jpg",
+            "Module TDS"
+          ],
+          [
+            "component-turbidity.jpg",
+            "Turbidité"
+          ],
+          [
+            "component-lcd.jpg",
+            "LCD 1602"
+          ],
+          [
+            "component-sd.png",
+            "Lecteur microSD"
+          ],
+          [
+            "component-buzzer.jpg",
+            "Buzzer passif"
+          ]
+        ],
+        "Figure 2 — Illustrations fournies des composants du système."
+      ],
+      [
+        "p",
+        "La figure 2 permet d’identifier visuellement les composants de la nomenclature. Ces illustrations fournies complètent la photographie du prototype au chapitre V. Les références exactes et les tensions restent à vérifier sur le matériel monté."
+      ],
+      [
+        "h",
+        "2.3. Câblage et adaptation électrique"
+      ],
+      [
+        "p",
+        "Les quatre voies analogiques utilisent ADC1, compatible avec l’utilisation simultanée du Wi-Fi sur l’ESP32 classique. Le pH passe par une carte de conditionnement, puis par un diviseur égal. La turbidité utilise un rapport de reconstruction de 1,5. Le schéma de la figure 3 représente le câblage configuré et les adaptations requises ; il ne remplace pas la mesure des tensions sur le montage."
+      ],
+      [
+        "fig",
+        "wiring-academic.png",
+        "Figure 3 — Schéma de raccordement : signaux, bus et protections à vérifier.",
+        315
+      ],
+      [
+        "p",
+        "Pour le pH, deux résistances égales donnent une tension divisée par deux. Le code indique une paire nominale de 1 kΩ ; le rapport doit être confirmé au multimètre. Pour la turbidité, 10 kΩ côté sortie et 20 kΩ côté masse donnent un facteur de reconstruction de 1,5. Le DS18B20 utilise un rappel de 4,7 kΩ. La LED demande une résistance de limitation, proposée entre 220 et 330 Ω."
+      ],
+      [
+        "p",
+        "Le LCD alimenté en 5 V peut relever ses lignes I²C vers 5 V. Une adaptation bidirectionnelle ou une modification vérifiée des résistances de rappel est donc nécessaire. La carte SD accepte 5 V au niveau du module uniquement si son régulateur et l’adaptation sont confirmés. Toutes les masses de signal sont communes."
+      ],
+      [
+        "h",
+        "2.4. Acquisition et conversions"
+      ],
+      [
+        "p",
+        "Le code actuel prend 21 échantillons ADC espacés de 2 ms puis conserve la médiane. Cette méthode rejette les pointes isolées. Elle remplace la moyenne tronquée de 32 lectures encore décrite dans certains anciens documents. La lecture DS18B20 attend 800 ms pour une conversion et vérifie le CRC de la réponse."
+      ],
+      [
+        "eq",
+        "pH = −5,70 × V_module + 21,34 ;   V_module = 2 × V_ADC"
+      ],
+      [
+        "eq",
+        "V_25 = V_ADC / [1 + 0,02 × (T − 25)]"
+      ],
+      [
+        "p",
+        "La première relation correspond aux coefficients pH actuellement configurés. La seconde est la compensation thermique préalable au calcul TDS. Le facteur TDS vaut 1 dans la configuration. La turbidité utilise un polynôme spécifique ; au-delà de 4,2 V côté module, le code renvoie zéro. Entre 0,93 et 2,56 V, il limite la conversion à 3 000 NTU ; sous 0,93 V, il renvoie un défaut. Ces traitements sont des conventions du micrologiciel, à vérifier par étalonnage."
+      ],
+      [
+        "p",
+        "La bande de niveau utilise une origine de 0 mV, une pente de 450 mV/cm et un seuil bas de 800 mV, soit environ 1,78 cm dans cette configuration. Elle ne mesure pas le volume d’un bassin. Une bande sèche et une bande débranchée peuvent rester indiscernables avec ce montage."
+      ],
+      [
+        "h",
+        "2.5. Étalonnage et incertitudes"
+      ],
+      [
+        "table",
+        "Tableau 4 — Procédure d’étalonnage et état des preuves.",
+        [
+          "Voie",
+          "Procédure à documenter",
+          "Résultat disponible"
+        ],
+        [
+          [
+            "pH",
+            "Au moins deux tampons connus ; relever tension, température et résidus.",
+            "Coefficients configurés ; pas de fiche traçable fournie."
+          ],
+          [
+            "Température",
+            "Comparer à un thermomètre de référence sur plusieurs paliers.",
+            "Lectures matérielles ; erreur comparative non mesurée."
+          ],
+          [
+            "TDS",
+            "Solution de référence, facteur K et convention ppm explicites.",
+            "Conversion active ; plage réelle à confirmer."
+          ],
+          [
+            "Turbidité",
+            "Étalons compatibles avec la méthode optique ; ajustement tension–NTU.",
+            "Courbe configurée ; pas de validation quantitative."
+          ],
+          [
+            "Niveau",
+            "Mesurer bande sèche puis immersions connues.",
+            "Pente configurée ; référence de profondeur à documenter."
+          ]
+        ],
+        [
+          70,
+          205,
+          140
+        ]
+      ],
+      [
+        "p",
+        "Il faut valider les coefficients sur des points différents de ceux utilisés pour leur ajustement. La répétabilité, les bulles, l’encrassement et la position des sondes doivent être notés. Le statut logiciel « ok » signifie que la valeur a passé les contrôles du programme, et ne constitue pas une preuve de justesse métrologique."
+      ]
+    ]
+  },
+  {
+    "title": "Chapitre III — Intelligence embarquée et TinyML",
+    "chapter": "Chapitre III — Intelligence embarquée et TinyML",
+    "kind": "chapter",
+    "items": [
+      [
+        "h",
+        "3.1. Prétraitement et validité des mesures"
+      ],
+      [
+        "p",
+        "Le diagnostic actuel et la prévision partagent les mesures mais répondent à deux questions différentes. Mamdani décrit une situation présente. Random Forest fournit des valeurs futures. Dans les deux cas, la qualité de l’entrée est déterminante : une conversion mal réglée déplace à la fois le diagnostic et les prévisions."
+      ],
+      [
+        "p",
+        "L’acquisition applique la médiane, reconstruit la tension du module et contrôle des domaines plausibles : pH 0–14, température −5–60 °C, TDS 0–5 000 ppm et turbidité 0–3 000 NTU dans le code examiné. Le seuil ADC de 3 100 mV signale une saturation. Ces domaines logiciels ne sont pas les plages certifiées des modules. La fenêtre TDS de 5 000 ppm ne justifie donc pas l’usage d’une sonde matériellement limitée à 1 000 ppm."
+      ],
+      [
+        "p",
+        "Une absence de température empêche le calcul complet du diagnostic flou. La conversion TDS utilise alors 25 °C comme référence de secours et le journal le signale ; cette température ne doit pas être présentée comme mesurée. Les valeurs manquantes sont transmises par null, accompagnées d’un état de capteur."
+      ],
+      [
+        "h",
+        "3.2. Fuzzification : fonctions réellement configurées"
+      ],
+      [
+        "p",
+        "Le moteur Mamdani prend quatre entrées dans l’ordre pH, température, TDS et turbidité. Chaque entrée possède trois termes : faible, intermédiaire et élevé. Les quatre points p1 à p4 définissent deux épaules linéaires ; le terme intermédiaire vaut 1 moins les deux autres. Les paramètres restent exprimés dans les unités physiques."
+      ],
+      [
+        "fig",
+        "membership-actual.png",
+        "Figure 4 — Fonctions du pH réellement configurées : profil eau douce naturelle.",
+        185
+      ],
+      [
+        "p",
+        "Pour le pH du profil eau douce, les points sont 6,0 ; 6,8 ; 8,2 ; 9,0. Une valeur de 6,4 active ainsi les termes faible et intermédiaire à 0,5 chacun. La figure est calculée à partir du profil du dépôt. Le SVG pédagogique fourni n’est pas utilisé comme preuve de ces seuils."
+      ],
+      [
+        "eq",
+        "μ_faible(x) = 1 si x ≤ p1 ; (p2 − x)/(p2 − p1) si p1 < x < p2 ; 0 sinon."
+      ],
+      [
+        "eq",
+        "μ_élevé(x) = 0 si x ≤ p3 ; (x − p3)/(p4 − p3) si p3 < x < p4 ; 1 sinon."
+      ],
+      [
+        "eq",
+        "μ_inter(x) = 1 − μ_faible(x) − μ_élevé(x)."
+      ],
+      [
+        "h",
+        "3.3. Base de règles et défuzzification"
+      ],
+      [
+        "p",
+        "Les quatre entrées à trois termes produisent 3⁴ = 81 règles par profil. Chaque terme reçoit un grade acceptable, marginal ou défavorable. Les conséquences sont générées par le nombre de grades défavorables b et marginaux m. Le tableau 5 résume exactement cette politique, sans confondre les conséquences floues avec les états finaux."
+      ],
+      [
+        "table",
+        "Tableau 5 — Politique de conséquence des 81 règles implémentées.",
+        [
+          "Condition sur les grades",
+          "Ensemble de sortie",
+          "Exemple de combinaison"
+        ],
+        [
+          [
+            "b ≥ 2, ou b = 1 et m ≥ 1",
+            "bad",
+            "TDS défavorable + température marginale."
+          ],
+          [
+            "b = 1 et m = 0, ou b = 0 et m ≥ 3",
+            "poor",
+            "Un seul paramètre défavorable."
+          ],
+          [
+            "b = 0 et m = 2",
+            "fair",
+            "Deux termes marginaux."
+          ],
+          [
+            "b = 0 et m = 1",
+            "good",
+            "Un seul terme marginal."
+          ],
+          [
+            "b = 0 et m = 0",
+            "excellent",
+            "Quatre termes acceptables."
+          ]
+        ],
+        [
+          145,
+          73,
+          197
+        ]
+      ],
+      [
+        "p",
+        "Le minimum réalise le ET des quatre degrés d’appartenance. Le maximum conserve les activations de chaque ensemble de sortie. Les conclusions sont écrêtées et agrégées par maximum. Le centroïde est évalué aux 101 positions entières de 0 à 100 :"
+      ],
+      [
+        "eq",
+        "Q = Σ(q × μ_agrégée(q)) / Σ μ_agrégée(q),   q = 0, 1, …, 100."
+      ],
+      [
+        "p",
+        "Les sorties bad, poor, fair, good et excellent utilisent respectivement les trapèzes [0,0,10,25], [15,30,30,45], [35,50,50,65], [55,70,70,85] et [75,90,100,100]. Un dénominateur nul ou une entrée indispensable absente produit un indice non calculable."
+      ],
+      [
+        "h",
+        "3.4. Indice, diagnostics et décision finale"
+      ],
+      [
+        "p",
+        "L’indice indique Normal à partir de 60, Warning de 35 à moins de 60 et Critical sous 35. Des comparaisons indépendantes aux limites du profil produisent également les diagnostics. La priorité finale est : critique, puis défaut, puis avertissement, puis normal. Un dépassement critique ne peut donc pas être masqué par un indice favorable."
+      ],
+      [
+        "p",
+        "La bande de niveau est évaluée séparément du moteur à quatre entrées. Un niveau bas produit un avertissement. L’alarme physique se déclenche uniquement sur Critical et s’arrête après trois lectures non critiques, y compris Warning ou Fault. Ce comportement est celui du code actuel ; il diffère de la variante initiale qui envisageait une alarme plus large."
+      ],
+      [
+        "h",
+        "3.5. Exemple complet de diagnostic"
+      ],
+      [
+        "p",
+        "Un exemple de lecture matérielle du 5 décembre fournit 1 327 mV sur la voie pH. Avec le diviseur de rapport 2, la tension reconstruite est 2,654 V ; la relation configurée donne pH ≈ 6,21. Le même cycle relève 21,12 °C, 1 535,65 ppm et 575,80 NTU. Le niveau est normal à environ 3,1 cm."
+      ],
+      [
+        "table",
+        "Tableau 6 — De la lecture observée à la décision, profil eau douce.",
+        [
+          "Étape",
+          "Valeur ou règle appliquée"
+        ],
+        [
+          [
+            "Entrée pH",
+            "6,21 : degré faible ≈ 0,74 ; intermédiaire ≈ 0,26."
+          ],
+          [
+            "Autres entrées",
+            "Température dans le terme normal ; TDS et turbidité dans les termes élevés."
+          ],
+          [
+            "Conséquence",
+            "Deux termes défavorables activent bad."
+          ],
+          [
+            "Indice enregistré",
+            "Q = 9,7 dans le journal du cycle."
+          ],
+          [
+            "Diagnostics",
+            "pH < 6,5 : Warning ; TDS > 1 000 et turbidité > 25 : Critical."
+          ],
+          [
+            "Décision",
+            "Critical ; LED et buzzer actifs ; affichage et enregistrement."
+          ]
+        ],
+        [
+          114,
+          301
+        ]
+      ],
+      [
+        "p",
+        "Cette séquence démontre la continuité entre lecture, traitement et décision. Elle ne démontre pas que les valeurs de TDS ou de turbidité sont justes : aucun étalon n’accompagne ce cycle. La distinction entre logique correcte et mesure correctement étalonnée reste essentielle."
+      ],
+      [
+        "h",
+        "3.6. Profils et seuils de diagnostic"
+      ],
+      [
+        "p",
+        "Le tableau 7 reproduit les limites configurées dans les quatre profils. Les limites d’avertissement définissent la zone souhaitée ; les limites critiques aggravent l’état. Un tiret signifie qu’aucune limite de ce côté n’est définie. Les égalités ne sont pas des dépassements, car les comparaisons du code utilisent strictement &lt; et &gt;."
+      ],
+      [
+        "table",
+        "Tableau 7 — Limites effectivement configurées, par profil et paramètre.",
+        [
+          "Profil / voie",
+          "Avert. bas / haut",
+          "Critique bas / haut"
+        ],
+        [
+          [
+            "Eau douce — pH",
+            "6,5 / 8,5",
+            "6,0 / 9,0"
+          ],
+          [
+            "Eau douce — T (°C)",
+            "2,0 / 25,0",
+            "— / 35,0"
+          ],
+          [
+            "Eau douce — TDS (ppm)",
+            "— / 600",
+            "— / 1000"
+          ],
+          [
+            "Eau douce — Turb. (NTU)",
+            "— / 5,0",
+            "— / 25,0"
+          ],
+          [
+            "Aquarium — pH",
+            "6,5 / 7,8",
+            "6,0 / 8,3"
+          ],
+          [
+            "Aquarium — T (°C)",
+            "24,0 / 28,0",
+            "21,0 / 31,0"
+          ],
+          [
+            "Aquarium — TDS (ppm)",
+            "100 / 400",
+            "— / 600"
+          ],
+          [
+            "Aquarium — Turb. (NTU)",
+            "— / 10,0",
+            "— / 25,0"
+          ],
+          [
+            "Aquaculture — pH",
+            "6,5 / 8,5",
+            "6,0 / 9,0"
+          ],
+          [
+            "Aquaculture — T (°C)",
+            "20,0 / 30,0",
+            "15,0 / 34,0"
+          ],
+          [
+            "Aquaculture — TDS (ppm)",
+            "60 / 800",
+            "— / 1000"
+          ],
+          [
+            "Aquaculture — Turb. (NTU)",
+            "— / 50,0",
+            "— / 100,0"
+          ],
+          [
+            "Piscine — pH",
+            "7,2 / 7,8",
+            "7,0 / 8,0"
+          ],
+          [
+            "Piscine — T (°C)",
+            "20,0 / 30,0",
+            "— / 35,0"
+          ],
+          [
+            "Piscine — TDS (ppm)",
+            "— / 1500",
+            "— / 3000"
+          ],
+          [
+            "Piscine — Turb. (NTU)",
+            "— / 0,5",
+            "— / 3,0"
+          ]
+        ],
+        [
+          145,
+          135,
+          135
+        ]
+      ],
+      [
+        "p",
+        "Le pH 6,5–8,5 est notamment cohérent avec une recommandation opérationnelle de l’EPA, mais les limites de cette table ne sont pas toutes des normes. Le TDS d’avertissement eau douce est configuré à 600 ppm, alors que la recommandation secondaire EPA indique 500 mg/L. Les documents OMS servent de contexte ; ils ne valident pas une équivalence universelle entre les conventions ppm du capteur et toutes les limites publiées."
+      ],
+      [
+        "p",
+        "Le profil aquarium concerne un exemple tropical d’eau douce, pas toutes les espèces. L’aquaculture manque d’oxygène dissous et d’ammoniac. La piscine manque de chlore et demande une turbidité très basse que le capteur économique peut mal résoudre. Les seuils doivent donc être revus pour l’installation réelle."
+      ],
+      [
+        "h",
+        "3.7. Dataset et préparation des séries"
+      ],
+      [
+        "p",
+        "Le registre comporte vingt modèles : cinq paramètres dans quatre environnements. La station USGS 07143672, Little Arkansas River at Highway 50 near Halstead, fournit les cinq séries d’eau douce. Les autres environnements combinent des canaux publics ThingSpeak et dix séries simulées. Les licences et conditions de réutilisation des canaux communautaires doivent être clarifiées avant diffusion du dataset."
+      ],
+      [
+        "table",
+        "Tableau 8 — Données retenues par environnement.",
+        [
+          "Environnement",
+          "Séries mesurées publiques",
+          "Séries simulées"
+        ],
+        [
+          [
+            "Eau douce",
+            "Cinq voies USGS.",
+            "Aucune."
+          ],
+          [
+            "Aquarium",
+            "pH et température ThingSpeak.",
+            "TDS, turbidité, niveau."
+          ],
+          [
+            "Aquaculture",
+            "pH et température ThingSpeak.",
+            "TDS, turbidité, niveau."
+          ],
+          [
+            "Piscine",
+            "Température ThingSpeak.",
+            "pH, TDS, turbidité, niveau."
+          ]
+        ],
+        [
+          88,
+          174,
+          153
+        ]
+      ],
+      [
+        "p",
+        "La simulation utilise des mécanismes de variation tels que météo, évaporation, remplissage et entretien. Elle complète les séries absentes mais ne remplace pas des observations de bassin. Les résultats de ces modèles doivent rester identifiés comme résultats sur simulation."
+      ],
+      [
+        "p",
+        "Le nom de la source USGS contient 2015–2019, tandis que l’audit indique, pour le pH, la température, le TDS et la turbidité, une couverture exploitable du 26 janvier 2017 au 1er janvier 2020. Le niveau dispose d’une série plus longue. Le tableau 9 donne les nombres d’heures et de fenêtres après nettoyage, sans assimiler une fenêtre d’apprentissage à une observation indépendante."
+      ],
+      [
+        "table",
+        "Tableau 9 — Audit des séries USGS utilisées.",
+        [
+          "Voie",
+          "Heures utiles",
+          "Plus long segment",
+          "Origines à 24 h"
+        ],
+        [
+          [
+            "ph",
+            "25537",
+            "2410",
+            "23135"
+          ],
+          [
+            "temperature",
+            "25568",
+            "2723",
+            "23953"
+          ],
+          [
+            "tds",
+            "25524",
+            "2723",
+            "23111"
+          ],
+          [
+            "turbidity",
+            "25250",
+            "1696",
+            "17490"
+          ],
+          [
+            "water_level",
+            "43805",
+            "35413",
+            "43329"
+          ]
+        ],
+        [
+          112,
+          90,
+          110,
+          103
+        ]
+      ],
+      [
+        "p",
+        "Les valeurs impossibles et les codes d’erreur sont retirés. Les fenêtres ne traversent ni une lacune ni un changement de source. La conversion du TDS USGS repasse par la conductivité puis adopte 0,5 × conductivité pour correspondre à la convention du dispositif. L’assimilation de FNU à NTU est une convention actuelle du projet, dont la portée dépend des méthodes optiques."
+      ],
+      [
+        "h",
+        "3.8. Variables, apprentissage et validation"
+      ],
+      [
+        "p",
+        "Une entrée du modèle résume 72 moyennes horaires. Le dispositif accepte une heure lorsque deux tiers des lectures attendues sont valides : 240 à 10 s ou 40 à 60 s. Une heure manquante remet à zéro la suite valide du capteur concerné, sans remplir artificiellement la lacune."
+      ],
+      [
+        "p",
+        "Les 21 caractéristiques sont sept différences retardées à 1, 2, 3, 6, 12, 24 et 48 h ; douze statistiques sur 6, 24 et 72 h — moyenne, minimum, maximum et écart-type — ; une pente sur 24 h ; et l’horizon demandé. Les niveaux sont relatifs à la dernière moyenne, à l’exception des statistiques qui conservent leur définition propre, comme l’écart-type."
+      ],
+      [
+        "fig",
+        "supplied-5.png",
+        "Figure 5 — Principe de la régression Random Forest ; trois arbres illustratifs.",
+        205
+      ],
+      [
+        "p",
+        "Random Forest moyenne plusieurs arbres. Le projet choisit un modèle conditionné par l’horizon pour éviter un fichier par échéance. La cible est la variation future divisée par la racine de l’horizon. Au retour, cette transformation est inversée :"
+      ],
+      [
+        "eq",
+        "z(t,h) = [y(t+h) − y(t)] / √h ;   ŷ(t+h) = y(t) + √h × RF(X_t,h)."
+      ],
+      [
+        "p",
+        "Pour l’eau douce, les cibles d’entraînement précèdent janvier 2019, la validation couvre janvier–juin 2019 et le test juillet–décembre 2019. Sept configurations sont comparées ; la plus petite située à moins de 2 % du meilleur score de validation est retenue, puis réentraînée sur entraînement et validation. Les autres sources suivent un découpage chronologique 70/15/15."
+      ],
+      [
+        "table",
+        "Tableau 10 — Exemple du modèle eau douce/TDS sélectionné.",
+        [
+          "Paramètre",
+          "Valeur enregistrée"
+        ],
+        [
+          [
+            "Arbres / feuilles maximales",
+            "20 arbres ; 128 feuilles par arbre."
+          ],
+          [
+            "Minimum d’exemples par feuille",
+            "20."
+          ],
+          [
+            "Part des variables proposées par séparation",
+            "0,5."
+          ],
+          [
+            "Nœuds / profondeur maximale observée",
+            "5 100 nœuds ; profondeur 21."
+          ],
+          [
+            "Entrées / horizons d’évaluation",
+            "21 ; 1, 6, 24, 72 et 168 h."
+          ],
+          [
+            "Origines de test à 24 h",
+            "4 149."
+          ],
+          [
+            "Horizon disponible selon le critère interne",
+            "24 h."
+          ]
+        ],
+        [
+          222,
+          193
+        ]
+      ],
+      [
+        "p",
+        "La référence de comparaison est la persistance : prédire que la dernière valeur ne changera pas. La MAE mesure l’erreur absolue moyenne ; la RMSE accentue le poids des grands écarts. Leur unité reste celle du paramètre. Les valeurs numériques et les cas où la forêt est moins bonne sont discutés au chapitre VI."
+      ],
+      [
+        "h",
+        "3.9. Export, inférence sur ESP32 et TinyML"
+      ],
+      [
+        "p",
+        "Les modèles sont exportés en fichiers binaires avec manifeste, versions et CRC. Les vingt fichiers présents totalisent 677 200 octets, de 10 308 à 61 508 octets par fichier ; ce total est calculé sur les fichiers actuels et diffère d’un ancien total de documentation. Le moteur ouvre un modèle à la fois et charge un arbre dans un tampon de 4 088 octets."
+      ],
+      [
+        "p",
+        "Chaque arbre est évalué pour les horizons demandés, puis ses résultats sont accumulés. Un capteur est traité par passage de la boucle principale, afin d’intercaler les autres tâches. Les contrôles d’identité et de CRC empêchent l’usage silencieux d’un modèle altéré ou destiné à une autre voie. Le serveur ne calcule pas ces prévisions."
+      ],
+      [
+        "p",
+        "Cette exécution sur microcontrôleur relève du TinyML au sens d’un modèle d’apprentissage automatique déployé sur une cible contrainte. L’implémentation utilise un moteur Random Forest C++ dédié. Il n’y a ni réseau de neurones ni TensorFlow Lite dans le chemin prédictif décrit ici."
+      ],
+      [
+        "h",
+        "3.10. De la valeur future à l’anomalie prédite"
+      ],
+      [
+        "p",
+        "Le nombre d’heures consécutives disponibles autorise un horizon cible : 3 jours vers 24 h, 7 jours vers 72 h et 14 jours vers 168 h. Le modèle limite ensuite cet horizon. Les moyennes d’entrée restent limitées aux 72 dernières heures ; l’ancienneté supplémentaire sert à autoriser les paliers."
+      ],
+      [
+        "p",
+        "Un modèle AVAILABLE satisfait le critère interne MAE RF ≤ MAE persistance à tous les horizons évalués du palier. Un modèle EXPERIMENTAL peut être affiché mais ne produit pas d’avertissement prédictif. La décision de disponibilité utilise le test ; cette période n’est donc plus totalement indépendante pour cette décision d’acceptation."
+      ],
+      [
+        "fig",
+        "predictive-chain.png",
+        "Figure 6 — Construction d’un avertissement prédictif sur l’ESP32.",
+        130
+      ],
+      [
+        "p",
+        "Pour chaque échéance, le programme compare les valeurs prédites aux limites du profil. Il conserve le premier franchissement, avec le paramètre, la valeur, la limite et le nombre d’heures. Le niveau bas est traité à part. Une valeur courante hors de la plage d’apprentissage dégrade le statut du modèle en expérimental."
+      ],
+      [
+        "p",
+        "Cette fonction ne commande pas l’alarme physique. La décision sur le présent et l’information sur le futur restent distinctes. En démonstration, une fenêtre séparée de 72 heures est générée en RAM ; les mesures physiques continuent d’être enregistrées. Le marquage simulated doit accompagner le résultat pour éviter toute confusion avec une prévision sur historique réel."
+      ]
+    ]
+  },
+  {
+    "title": "Chapitre IV — Architecture logicielle et communication",
+    "chapter": "Chapitre IV — Architecture logicielle et communication",
+    "kind": "chapter",
+    "items": [
+      [
+        "h",
+        "4.1. Organisation du micrologiciel"
+      ],
+      [
+        "p",
+        "La boucle principale donne la priorité à l’acquisition, puis poursuit les calculs prédictifs. Le client ESP-IDF MQTT fonctionne dans une tâche distincte. Les commandes reçues sont remises à la boucle par une file bornée à quatre messages."
+      ],
+      [
+        "p",
+        "Les temporisations importantes sont centralisées : acquisition 10 s, statut 60 s, vérification du stockage 600 s, nouvelle tentative de prévision réelle 120 s. Le mode de démonstration prédictive, également à 120 s, est activé dans la configuration examinée. Il doit être désactivé pour une campagne fondée uniquement sur les mesures réelles."
+      ],
+      [
+        "h",
+        "4.2. Topics, messages et acquittements MQTT"
+      ],
+      [
+        "p",
+        "MQTT découple les producteurs et les consommateurs par publication/abonnement. Le courtier Mosquitto distribue les messages. Le dispositif publie en QoS 1 et utilise un identifiant stable, une session persistante, un keepalive de 30 s et une reconnexion configurée à 10 s."
+      ],
+      [
+        "table",
+        "Tableau 11 — Topics utilisés pour aqua-01.",
+        [
+          "Topic",
+          "Sens",
+          "Conservation"
+        ],
+        [
+          [
+            "aqua/aqua-01/telemetry",
+            "ESP32 → serveur et navigateur.",
+            "Non retained."
+          ],
+          [
+            "aqua/aqua-01/status",
+            "ESP32 → serveur et navigateur.",
+            "Retained ; Last Will hors ligne."
+          ],
+          [
+            "aqua/aqua-01/forecast",
+            "ESP32 → serveur et navigateur.",
+            "Retained ; dernier résultat."
+          ],
+          [
+            "aqua/aqua-01/command",
+            "Serveur → ESP32.",
+            "Non retained ; QoS 1."
+          ]
+        ],
+        [
+          187,
+          140,
+          88
+        ]
+      ],
+      [
+        "p",
+        "Les messages JSON portent deviceId, les temps UTC et les états utiles. Les champs sensorStatus et diagnostics permettent de ne pas confondre valeur absente et valeur normale. L’extrait suivant montre seulement une partie d’une télémétrie, afin d’illustrer le format sans remplacer le schéma complet."
+      ],
+      [
+        "code",
+        "{\"deviceId\":\"aqua-01\", \"profileId\":\"normal_water\",\n \"values\":{\"ph\":6.21,\"temperature\":21.12,\n           \"tds\":1535.65,\"turbidity\":575.80},\n \"qualityIndex\":9.7,\"severity\":\"critical\",\"alarm\":true}"
+      ],
+      [
+        "fig",
+        "mqtt-sequence.png",
+        "Figure 7 — Séquence de télémétrie et niveaux de confirmation.",
+        235
+      ],
+      [
+        "p",
+        "Le retour de publish indique l’acceptation par le client ; MQTT_EVENT_PUBLISHED signale le PUBACK du broker. L’insertion MongoDB reste distincte. Aucun acquittement applicatif de stockage ne revient à l’ESP32 : le PUBACK ne garantit donc pas la conservation de bout en bout."
+      ],
+      [
+        "h",
+        "4.3. Stockage et fonctionnement hors connexion"
+      ],
+      [
+        "p",
+        "Une lecture datée est ajoutée au CSV avant publication. Si l’envoi échoue immédiatement, le JSON est ajouté à /outbox.txt, avec une limite de 10 Mio. À la reconnexion, le dispositif tente dix lignes toutes les deux secondes et conserve sa position dans /outbox.pos. La figure 8 présente le principe de reprise."
+      ],
+      [
+        "fig",
+        "supplied-3.png",
+        "Figure 8 — Principe de reprise réseau ; les limites de confirmation sont détaillées dans le texte.",
+        210
+      ],
+      [
+        "p",
+        "La position de reprise avance après acceptation par le client MQTT, sans attendre MongoDB. L’outbox est supprimée lorsque toutes les lignes ont passé cette étape. Une coupure intermédiaire peut donc perdre une donnée distante. Le CSV local reste une trace séparée ; l’absence de perte n’est pas démontrée."
+      ],
+      [
+        "p",
+        "Côté MongoDB, un index unique sur deviceId et time rejette les doublons d’une même lecture. Les anciennes mesures antérieures au remplacement d’eau sont ignorées. La dernière prévision est choisie par originTime puis createdAt ; une ancienne prévision ne doit pas remplacer une récente."
+      ],
+      [
+        "table",
+        "Tableau 12 — Organisation du stockage SD.",
+        [
+          "Dossier ou fichier",
+          "Contenu et politique"
+        ],
+        [
+          [
+            "/data/YYYY-MM-DD.csv",
+            "Mesures par jour UTC ; valeurs absentes laissées vides."
+          ],
+          [
+            "/summary/",
+            "Moyennes horaires d’anciennes journées compactées."
+          ],
+          [
+            "/outbox.txt, /outbox.pos",
+            "Messages à reprendre et position de lecture."
+          ],
+          [
+            "/forecast/hourly.bin",
+            "Fenêtre horaire sauvegardée."
+          ],
+          [
+            "/forecast/latest.a et .b",
+            "Copies alternées de la dernière prévision, relues après écriture."
+          ],
+          [
+            "/models/",
+            "Modèles et manifeste, conservés après remplacement d’eau."
+          ]
+        ],
+        [
+          168,
+          247
+        ]
+      ],
+      [
+        "p",
+        "Le contrôle d’occupation intervient toutes les dix minutes. À partir de 90 %, le programme compacte les jours bruts de plus de quatorze jours ; à défaut, il supprime l’ancienne synthèse disponible. Les modèles et les fichiers prédictifs ne sont pas ciblés par cette compaction."
+      ],
+      [
+        "p",
+        "Après synchronisation, le traitement local peut continuer hors réseau. Au démarrage sans heure valide, l’écran et l’alarme fonctionnent, mais les lectures datées attendent. La mise à l’heure utilise NTP puis l’en-tête Date HTTP en secours ; aucun RTC externe à pile n’est identifié."
+      ],
+      [
+        "h",
+        "4.4. Backend, base de données et commandes"
+      ],
+      [
+        "p",
+        "Node.js/TypeScript regroupent l’ingestion ; Fastify expose les routes. Les schémas JSON contrôlent les messages avant insertion. MongoDB conserve télémétrie, état et dernière prévision avec écritures journalisées, sous forme de documents identifiés par dispositif et date."
+      ],
+      [
+        "table",
+        "Tableau 13 — Principales routes de l’API.",
+        [
+          "Route",
+          "Rôle"
+        ],
+        [
+          [
+            "GET /api/health",
+            "État du service, de MQTT et de MongoDB."
+          ],
+          [
+            "GET /api/latest, /api/history",
+            "Dernière lecture et observations d’une période."
+          ],
+          [
+            "GET /api/forecast, /api/status",
+            "Dernière prévision et état du dispositif."
+          ],
+          [
+            "GET /api/profiles",
+            "Description des profils."
+          ],
+          [
+            "POST /api/profile",
+            "Demande de changement de profil."
+          ],
+          [
+            "POST /api/water-replaced",
+            "Réinitialisation après confirmation explicite."
+          ]
+        ],
+        [
+          197,
+          218
+        ]
+      ],
+      [
+        "p",
+        "Les commandes MQTT sont {\"command\":\"set_profile\",\"profileId\":\"aquarium\"} et {\"command\":\"water_replaced\"}. L’ESP32 applique la demande puis publie un statut. Le changement de profil invalide l’historique prédictif. Le remplacement efface les historiques concernés tout en conservant /models. Le code serveur et le dispositif n’offrent pas une transaction distribuée : les échecs et confirmations partielles doivent être testés."
+      ],
+      [
+        "h",
+        "4.5. Sécurité : état réel et cible"
+      ],
+      [
+        "p",
+        "La version actuelle utilise MQTT sur WebSocket non chiffré, via le port web 80, pour contourner les restrictions de ports du réseau universitaire. Nginx relaie /mqtt vers Mosquitto. Des identifiants existent, mais leur transport sans TLS n’apporte pas la confidentialité. Les paramètres secrets ne sont pas reproduits dans le rapport."
+      ],
+      [
+        "p",
+        "Les configurations sécurisées du dépôt ne prouvent pas la protection du chemin réellement utilisé. L’installation durable demande WSS/TLS, la vérification du certificat, des droits par rôle et une protection des commandes, puis des essais sur les réseaux d’utilisation."
+      ]
+    ]
+  },
+  {
+    "title": "Chapitre V — Réalisation et interface utilisateur",
+    "chapter": "Chapitre V — Réalisation et interface utilisateur",
+    "kind": "chapter",
+    "items": [
+      [
+        "h",
+        "5.1. Prototype physique"
+      ],
+      [
+        "p",
+        "La réalisation sur plaque d’essai rassemble les capteurs, leurs interfaces, l’ESP32, l’écran et le module mémoire. La photographie fournie constitue la preuve de montage principale. La vidéo d’environ 2,27 s apporte une seconde vue, sans permettre une mesure de stabilité."
+      ],
+      [
+        "fig",
+        "prototype.jpg",
+        "Figure 9 — Prototype photographié le 5 décembre 2026 : sondes, interfaces et afficheur.",
+        300
+      ],
+      [
+        "p",
+        "La sonde pH et son interface sont visibles près du récipient ; la plaque porte les connexions de traitement et les adaptations. L’afficheur est déporté. Ces vues ne permettent pas de confirmer les révisions exactes de tous les modules. La planche du chapitre II présente les composants séparément ; leurs références et leurs alimentations restent à confirmer sur le montage."
+      ],
+      [
+        "p",
+        "Le montage ouvert facilite la recherche d’erreurs, mais demande une intégration mécanique pour un usage prolongé : fixation des sondes, repérage des câbles, isolation des cartes et protection contre les projections. Ces travaux participent à la répétabilité, au-delà de l’aspect visuel."
+      ],
+      [
+        "h",
+        "5.2. Surveillance et priorité des informations"
+      ],
+      [
+        "p",
+        "Le tableau de bord rassemble l’état global, l’alarme, les cartes de mesures et les messages par paramètre. HTML/CSS structurent l’affichage ; JavaScript actualise les vues et les échanges. Les légendes ci-dessous donnent les points à examiner sans ajouter d’annotation sur les valeurs originales."
+      ],
+      [
+        "fig",
+        "dashboard-overview.jpg",
+        "Figure 10 — Surveillance : état global en haut, puis valeurs et unités par paramètre.",
+        245
+      ],
+      [
+        "p",
+        "Lecture de la figure 10 : le bloc supérieur donne l’avertissement principal ; les cartes inférieures montrent le pH, la température, le TDS, la turbidité et le niveau. La bannière de démonstration est conservée dans la capture. Un avertissement futur ne doit pas être confondu avec une alarme issue de la mesure présente."
+      ],
+      [
+        "h",
+        "5.3. Historique et prévisions"
+      ],
+      [
+        "fig",
+        "dashboard-history.jpg",
+        "Figure 11 — Historique : une courbe par grandeur pour examiner les variations.",
+        245
+      ],
+      [
+        "p",
+        "Les courbes d’historique décrivent les observations conservées. Leur période et la date des dernières données doivent être vérifiées. Les trous de mesure ne doivent pas être interprétés comme une période stable. L’enjeu est d’identifier une variation et de retrouver les valeurs associées, sans dépendre de l’unique score global."
+      ],
+      [
+        "fig",
+        "dashboard-forecast.jpg",
+        "Figure 12 — Prévision : état du modèle à gauche, valeurs futures dans les graphiques.",
+        245
+      ],
+      [
+        "p",
+        "La figure 12 montre les états available, experimental ou indisponible. Les courbes peuvent être présentes alors que certains modèles ne sont pas autorisés pour les avertissements. La capture démontre le rendu et l’identification des états ; elle ne constitue pas une évaluation de précision sur l’eau du prototype."
+      ],
+      [
+        "h",
+        "5.4. Paramètres et maintenance"
+      ],
+      [
+        "fig",
+        "dashboard-settings.jpg",
+        "Figure 13 — Paramètres : choix du profil, état du stockage et remplacement de l’eau.",
+        215
+      ],
+      [
+        "p",
+        "Le changement de profil est demandé depuis l’interface puis confirmé par l’état du dispositif. La commande de remplacement demande une confirmation explicite, car elle efface les historiques concernés. L’utilisateur doit conserver une possibilité de retour sur les résultats d’essai avant une remise à zéro. Chaque opération de maintenance doit être suivie de sa confirmation par le dispositif."
+      ]
+    ]
+  },
+  {
+    "title": "Chapitre VI — Tests, résultats et discussion",
+    "chapter": "Chapitre VI — Tests, résultats et discussion",
+    "kind": "chapter",
+    "items": [
+      [
+        "h",
+        "6.1. Protocole et niveaux de preuve"
+      ],
+      [
+        "p",
+        "L’évaluation disponible combine le compte rendu logiciel des 27–28 novembre 2026 et le journal série matériel du 5 décembre. Les capteurs sont marqués réels dans ce dernier, tandis que les prévisions utilisent explicitement un historique généré. Les conditions connues sont une lecture toutes les 10 s, un LCD à 0x27, une carte SD montée et un accès MQTT par WebSocket."
+      ],
+      [
+        "p",
+        "Les nombres de tests ci-dessous sont des résultats déjà enregistrés. Ils ne sont pas présentés comme une campagne de terrain complète ni comme une nouvelle exécution de tous les tests sur la révision actuelle. La référence de version doit être figée avant la soutenance."
+      ],
+      [
+        "table",
+        "Tableau 14 — Tests fonctionnels et état des preuves.",
+        [
+          "ID",
+          "Test / résultat attendu",
+          "Observation ou limite"
+        ],
+        [
+          [
+            "T01",
+            "Démarrage : périphériques prêts.",
+            "LCD 0x27 et SD montés dans le journal."
+          ],
+          [
+            "T02",
+            "Acquisition : lectures sur les voies.",
+            "Valeurs réelles marquées hardware ; précision non établie."
+          ],
+          [
+            "T03",
+            "Diagnostic : état cohérent avec les limites.",
+            "Cycle Q=9,7, TDS et turbidité critiques."
+          ],
+          [
+            "T04",
+            "Alarme : sorties sur Critical.",
+            "LED HIGH et séquence buzzer enregistrés."
+          ],
+          [
+            "T05",
+            "Coupure Wi-Fi : décision locale maintenue.",
+            "Chemin de code présent ; essai contrôlé non fourni."
+          ],
+          [
+            "T06",
+            "Reconnexion : reprise de la file.",
+            "Implémentée ; absence de perte non démontrée."
+          ],
+          [
+            "T07",
+            "RF : calcul embarqué avec modèles SD.",
+            "Deux prévisions de démonstration observées."
+          ],
+          [
+            "T08",
+            "Profil : application et confirmation.",
+            "Code et interface ; scénario complet à consigner."
+          ],
+          [
+            "T09",
+            "MongoDB : insertion et déduplication.",
+            "Tests backend enregistrés ; pas de capture de base matérielle fournie."
+          ],
+          [
+            "T10",
+            "Redémarrage : reprise cohérente.",
+            "Démarrage observé ; coupures pendant écriture à tester."
+          ]
+        ],
+        [
+          29,
+          180,
+          206
+        ]
+      ],
+      [
+        "h",
+        "6.2. Vérifications logicielles enregistrées"
+      ],
+      [
+        "p",
+        "Le compte rendu rapporte 14 tests Python réussis, 121 contrôles hôtes C++ sans échec et 14 tests backend réussis. Il indique aussi sept messages conformes aux schémas et une compilation de 1 189 330 octets de flash, avec 66 156 octets de RAM statique sur la version compilée. Ces résultats portent sur les conditions et dates du compte rendu, pas sur toutes les révisions futures."
+      ],
+      [
+        "p",
+        "Les contrôles importants concernent les lacunes horaires, les entrées absentes, l’hystérésis, les CRC des modèles et la parité Python/C++. Les vecteurs de référence donnent une différence absolue maximale rapportée de 4,7 × 10⁻⁷ pour le pH, 9,5 × 10⁻⁷ pour la température et 2,8 × 10⁻⁵ pour le TDS. Cette parité vérifie le portage numérique, pas la qualité des prévisions face au futur réel."
+      ],
+      [
+        "h",
+        "6.3. Résultats matériels quantitatifs"
+      ],
+      [
+        "table",
+        "Tableau 15 — Deux calculs prédictifs relevés sur l’ESP32.",
+        [
+          "Indicateur",
+          "Exécution 1",
+          "Exécution 2"
+        ],
+        [
+          [
+            "Historique d’entrée",
+            "Généré, démonstration",
+            "Généré, démonstration"
+          ],
+          [
+            "Horizon",
+            "24 h",
+            "24 h"
+          ],
+          [
+            "Durée rapportée",
+            "681 ms",
+            "684 ms"
+          ],
+          [
+            "Taille JSON",
+            "1 445 octets",
+            "1 454 octets"
+          ],
+          [
+            "Mémoire libre",
+            "163 124 octets",
+            "162 296 octets"
+          ],
+          [
+            "Minimum mémoire libre",
+            "162 752 octets",
+            "158 892 octets"
+          ],
+          [
+            "Plus grand bloc libre",
+            "110 580 octets",
+            "110 580 octets"
+          ]
+        ],
+        [
+          175,
+          120,
+          120
+        ]
+      ],
+      [
+        "p",
+        "La SD annonce environ 15 359 Mio de système de fichiers ; l’essai temporaire d’écriture/lecture réussit. Vingt en-têtes et tailles de modèles sont lisibles. Le CRC de contenu est vérifié pendant l’inférence. Les cinq étapes de capteur rapportent 36, 117, 118, 36 et 171 ms lors du premier passage ; leur somme ne remplace pas la durée globale, qui inclut d’autres opérations."
+      ],
+      [
+        "code",
+        "[boot] profile=normal_water reading interval=10000 ms\n[forecast] DEMO model run; generated history, live sensor readings unchanged\n[forecast] available, horizon 24 h, 681 ms, 1445 B JSON\n[reading] quality=9.7 severity=critical alarm=1\n[mqtt] broker acknowledged message_id=24884"
+      ],
+      [
+        "p",
+        "Ces lignes sont des extraits du journal, non une capture inventée du moniteur. Elles apportent une preuve d’exécution locale et de réception par le broker. Elles ne donnent ni temps isolé de Mamdani, ni latence de transmission, ni taux de livraison, ni précision des capteurs. Ces indicateurs demeurent non mesurés dans les preuves disponibles."
+      ],
+      [
+        "h",
+        "6.4. Évaluation des modèles prédictifs"
+      ],
+      [
+        "p",
+        "Le tableau 16 reprend le test USGS de juillet–décembre 2019 pour le TDS et quelques résultats du pH. Chaque comparaison est faite dans l’unité de sa voie. Une baisse de MAE indique un progrès sur cette source, sans démontrer un transfert vers le bac."
+      ],
+      [
+        "table",
+        "Tableau 16 — Test externe : Random Forest face à la persistance.",
+        [
+          "Voie / horizon",
+          "MAE RF",
+          "RMSE RF",
+          "MAE persistance"
+        ],
+        [
+          [
+            "pH — 1 h",
+            "0,02388",
+            "0,03887",
+            "0,01618"
+          ],
+          [
+            "pH — 24 h",
+            "0,07837",
+            "0,1201",
+            "0,06797"
+          ],
+          [
+            "TDS — 1 h",
+            "2,146",
+            "7,595",
+            "2,204"
+          ],
+          [
+            "TDS — 6 h",
+            "8,212",
+            "24,30",
+            "9,823"
+          ],
+          [
+            "TDS — 24 h",
+            "19,90",
+            "43,84",
+            "22,54"
+          ],
+          [
+            "TDS — 72 h",
+            "46,95",
+            "77,05",
+            "40,64"
+          ],
+          [
+            "TDS — 168 h",
+            "81,20",
+            "117,10",
+            "60,01"
+          ]
+        ],
+        [
+          125,
+          85,
+          85,
+          120
+        ]
+      ],
+      [
+        "fig",
+        "tds-mae.png",
+        "Figure 14 — Erreur TDS sur le test externe selon l’horizon.",
+        185
+      ],
+      [
+        "p",
+        "À 24 h, le TDS gagne environ 11,7 % de MAE face à la persistance. À 72 et 168 h, il devient moins bon ; le statut disponible est donc plafonné à 24 h. Le pH est moins bon à 1 h et 24 h dans les lignes présentées. Ces cas défavorables font partie du résultat et justifient l’existence de modèles expérimentaux."
+      ],
+      [
+        "table",
+        "Tableau 17 — Modèles autorisés par le critère interne.",
+        [
+          "Modèle",
+          "Horizon validé",
+          "Nature de la source"
+        ],
+        [
+          [
+            "Eau douce / TDS",
+            "24 h",
+            "USGS mesuré."
+          ],
+          [
+            "Aquarium / pH",
+            "24 h",
+            "ThingSpeak mesuré."
+          ],
+          [
+            "Aquarium / turbidité",
+            "168 h",
+            "Simulation."
+          ],
+          [
+            "Aquarium / niveau",
+            "168 h",
+            "Simulation."
+          ],
+          [
+            "Aquaculture / température",
+            "24 h",
+            "ThingSpeak mesuré."
+          ],
+          [
+            "Aquaculture / TDS",
+            "24 h",
+            "Simulation."
+          ]
+        ],
+        [
+          175,
+          100,
+          140
+        ]
+      ],
+      [
+        "p",
+        "Les quatorze autres modèles sont expérimentaux. Trois des six disponibles utilisent une source simulée : leur disponibilité exprime uniquement le critère interne sur cette source. Une nouvelle période entièrement indépendante serait nécessaire pour évaluer la décision de disponibilité elle-même."
+      ],
+      [
+        "h",
+        "6.5. Discussion et incohérences résolues"
+      ],
+      [
+        "table",
+        "Tableau 18 — Version retenue après confrontation au code.",
+        [
+          "Point",
+          "Constat actuel",
+          "Conséquence pour le rapport"
+        ],
+        [
+          [
+            "Acquisition",
+            "10 s ; 21 points ADC, médiane.",
+            "Ne pas reprendre 60 s et moyenne 32 comme état actuel."
+          ],
+          [
+            "Alarme",
+            "Critical uniquement ; retour après 3 non critiques.",
+            "Warning/Fault n’activent pas le buzzer."
+          ],
+          [
+            "Heure",
+            "NTP et secours HTTP ; pas de RTC externe identifié.",
+            "Autonomie datée conditionnelle au démarrage."
+          ],
+          [
+            "Modèles",
+            "677 200 octets sur les vingt fichiers.",
+            "Remplacer l’ancien total indicatif de documentation."
+          ],
+          [
+            "Sécurité",
+            "WS sur port 80 dans la version utilisée.",
+            "TLS prévu dans d’autres configurations, non établi ici."
+          ],
+          [
+            "Confirmation",
+            "PUBACK broker distinct de MongoDB.",
+            "Ne pas annoncer une livraison durable garantie."
+          ]
+        ],
+        [
+          87,
+          166,
+          162
+        ]
+      ],
+      [
+        "p",
+        "La limite principale reste l’étalonnage. Le TDS matériel à plus de 1 500 ppm dépasse la plage du module comparable SEN0244, ce qui impose d’identifier la carte réelle. Les erreurs de conversion peuvent dominer le bénéfice des algorithmes. L’assimilation FNU/NTU et le transfert d’un niveau de rivière vers une bande de quelques centimètres demandent également une justification expérimentale."
+      ],
+      [
+        "p",
+        "Les priorités de validation sont les suivantes : compléter les fiches de capteurs, désactiver l’historique de démonstration, acquérir une série continue, comparer RF et persistance, tester la reprise avec coupures et instrumenter la confirmation de stockage. Les performances énergétiques, la latence réseau et la stabilité sur plusieurs jours ne sont pas déduites des deux mesures de temps disponibles."
+      ]
+    ]
+  },
+  {
+    "title": "Conclusion générale et perspectives",
+    "chapter": "Conclusion générale et perspectives",
+    "kind": "body",
+    "items": [
+      [
+        "p",
+        "AQua Quality réunit l’acquisition de cinq voies, le diagnostic actuel, la prévision et la supervision dans un prototype centré sur l’ESP32. Son apport est la présence de deux traitements locaux complémentaires : Mamdani pour expliquer l’état présent et Random Forest pour estimer des valeurs futures, ensuite comparées aux seuils du profil."
+      ],
+      [
+        "p",
+        "La réalisation comprend quatre profils, un écran local, une alarme, une carte mémoire et un ensemble MQTT–serveur–interface. Les modèles sont préparés hors ligne puis exécutés arbre par arbre, ce qui limite l’occupation mémoire. Le serveur conserve les résultats sans se substituer au calcul embarqué."
+      ],
+      [
+        "p",
+        "Les preuves disponibles établissent une chaîne fonctionnelle : lecture physique, décision critique, stockage local, publication et prévision de démonstration. Deux exécutions rapportent 681 et 684 ms. L’évaluation externe présente un gain TDS à 24 h, mais aussi des horizons et des paramètres moins bons que la persistance. Cette diversité des résultats justifie les statuts expérimentaux."
+      ],
+      [
+        "p",
+        "La réponse à la problématique est donc partielle et précisément délimitée. Les fonctions locales sont implémentées ; leur maintien complet lors de coupures, la précision des mesures et la validité prédictive sur le dispositif restent à démontrer. L’outbox améliore la reprise sans confirmation applicative de stockage, et la liaison matérielle observée n’est pas chiffrée."
+      ],
+      [
+        "p",
+        "La prochaine étape doit privilégier les preuves : étalonnage traçable, série réelle indépendante, essais de coupure et mesures de latence. Il faudra compléter l’identification des composants, protéger le montage et les échanges, puis réévaluer les seuils selon l’installation. Ces travaux permettront de passer d’une démonstration intégrée à un dispositif dont les conditions d’usage sont mieux connues."
+      ]
+    ]
+  }
+]

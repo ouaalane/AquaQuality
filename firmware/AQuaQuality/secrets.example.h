@@ -1,19 +1,10 @@
 // Copy to secrets.h (git-ignored) and fill in. NEVER commit real credentials.
 #pragma once
 
-#define WIFI_SSID      "your-wifi-ssid"
+#define WIFI_SSID      "your-wifi-ssid"      // 2.4 GHz network (the ESP32 has no 5 GHz)
 #define WIFI_PASSWORD  "your-wifi-password"
 
-// Mosquitto TLS listener on the VPS (see deploy/mosquitto/aqua-tls.conf).
-#define MQTT_HOST      "mqtt.example.org"
-#define MQTT_PORT      8883
+// MQTT over WebSocket through Nginx (http://<VPS IP>/mqtt -> Mosquitto), no TLS.
+#define MQTT_URI       "ws://203.0.113.7:80/mqtt"   // the VPS IP address
 #define MQTT_USERNAME  "aqua-device-aqua-01"
-#define MQTT_PASSWORD  "change-me"
-
-// PEM of the CA that signed the broker certificate (e.g. ISRG Root X1 for Let's Encrypt).
-// TLS verification is mandatory: there is no insecure fallback in the firmware.
-static const char MQTT_CA_CERT[] = R"PEM(
------BEGIN CERTIFICATE-----
-...paste the CA certificate here...
------END CERTIFICATE-----
-)PEM";
+#define MQTT_PASSWORD  "change-me"           // /etc/aqua/credentials/aqua-device-aqua-01.pw on the VPS

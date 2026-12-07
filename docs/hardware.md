@@ -26,16 +26,64 @@ a wiring/power engineering deliverable.
 
 | Function | GPIO | Notes |
 |---|---|---|
-| pH conditioning module output | 36 (VP, ADC1_CH0) | channel reports `unconfigured` until `conditioningVerified = true` |
-| TDS Meter V1.0 analog out | 39 (VN, ADC1_CH3) | |
-| Turbidity board analog out (via divider) | 34 (ADC1_CH6) | |
-| Water-level strip `S` | 35 (ADC1_CH7) | strip `+` to 3.3 V, `-` to GND |
-| DS18B20 DQ | 4 | external pull-up |
-| Buzzer module signal | 25 | active/passive and polarity unconfirmed |
+| pH conditioning module output | 32 (ADC1_CH4) | PO/AO through equal series/shunt resistors (matching nominal 1k pair); `PH_DIVIDER_RATIO=2.0` |
+| TDS Meter V1.0 analog out | 34 (ADC1_CH6) | |
+| Turbidity board analog out (via divider) | 35 (ADC1_CH7) | |
+| Water-level strip `S` | 33 (ADC1_CH5) | strip `+` to 3.3 V, `-` to GND |
+| DS18B20 DQ | 16 | external pull-up |
+| Buzzer (passive) | 25 | `BUZZER_PASSIVE 1`: tone patterns (danger = 3 high + 1 long low beep) |
 | LED | 26 | through resistor |
-| SD CS / SCK / MISO / MOSI | 5 / 18 / 19 / 23 | VSPI defaults |
+| Six-pin SPI microSD module: SCK / MISO / MOSI / CS | 18 / 19 / 23 / 5 | Confirmed product has onboard regulator: VCC to 5V/VIN, GND to GND |
+| LCD 1602 I2C (PCF8574 backpack): SDA / SCL | 21 / 22 | ESP32 default I2C pins; VCC 5 V (VIN), GND; address found automatically (0x27 or 0x3F) |
 
 The exact Dev Kit V1 variant (30/38 pin) is unconfirmed: check that every listed GPIO is broken out.
+
+## LCD 1602 I2C display
+
+A 16×2 character LCD with a PCF8574 I2C backpack ("LCD 1602 I2C", blue backlight) shows the latest
+reading on the device itself, also when the network is down. Pages change every 4 s
+(`LCD_PAGE_MS`). The main screen comes first, stays twice as long, and comes back at once on an
+alarm, when the water stops being normal, or when a limit crossing is predicted:
+
+```
+QUALITY:92% GOOD
+WARNING IN 3D
+```
+
+The second line shows the most important thing now, by priority: `ALARM TURB HIGH` (alarm on) >
+`TDS HIGH NOW` / `PH SENSOR ERR` (problem in the latest reading) > `WARNING IN 3D` /
+`CRITICAL IN 47H` (predicted limit crossing) > `OK FOR NEXT 24H` > `NO FORECAST YET` /
+`FORECAST PENDING`. The verdict word is GOOD, WARN, CRIT or FAULT.
+
+Detail pages in rotation (`LCD_ROTATE_PAGES 0` keeps only the main screen):
+
+| Page | Example | Shown |
+|---|---|---|
+| Values | `PH 7.12 T 25.0°C` / `TDS 380 NTU 4.1` | always |
+| Problem | `TURB HIGH` / `765.0 > 25.0` | when the latest reading has a problem |
+| Predicted values | `IN 24H: PH 7.2` / `T 25.3 TDS 395` | when a forecast is available |
+
+The forecast uses the same rule as the dashboard: only validated sensors can predict a limit
+crossing; the predicted-values page also shows experimental sensors. A forecast is not a guarantee.
+
+| LCD pin | ESP32 | Note |
+|---|---|---|
+| GND | GND | |
+| VCC | VIN (5 V) | the LCD needs 5 V for readable contrast |
+| SDA | GPIO 21 | through a level shifter, see below |
+| SCL | GPIO 22 | through a level shifter, see below |
+
+**5 V on the I2C lines:** the backpack has pull-up resistors from SDA/SCL to its own VCC. Powered at
+5 V, those lines idle at 5 V, above the ESP32's 3.3 V limit. Use one of:
+
+* an I2C level shifter (e.g. a BSS138 4-channel module): LV side to 3.3 V and GPIO 21/22, HV side to
+  5 V and the LCD, **or**
+* remove (or cut) the two pull-up resistors on the backpack so the ESP32's 3.3 V pull-ups set the level.
+
+Adjust the blue potentiometer on the backpack if the screen is lit but shows no characters (contrast).
+The firmware finds the address by itself (0x27, or 0x3F for the PCF8574A chip); set
+`LCD_I2C_ADDRESS` in `config.h` to force one, or `LCD_ENABLED 0` when no display is connected.
+The serial monitor prints `[lcd] LCD 1602 found at I2C address 0x27` (or a wiring hint if none answers).
 
 ## What the owner must supply before measurements are trustworthy
 
@@ -69,8 +117,8 @@ For each item, edit `config.h`, rebuild, flash.
 
 With the shipped defaults only temperature can produce a physical value. pH reports
 `unconfigured`, TDS/turbidity report `unconfigured` (conditioning not confirmed) and the
-Mamdani inference reports `incomplete_input` → severity **unknown** → the physical alarm is ON
-(a required sensor input is invalid, which the approved policy treats as a fault). This is
+Mamdani inference reports `incomplete_input` → severity **fault**, shown on the dashboard (the LED and
+buzzer stay off: they switch on only for a Critical reading). This is
 intentional: the system never fabricates pH, ppm or NTU values.
 
 ## Known sensing limitations
@@ -86,6 +134,24 @@ intentional: the system never fabricates pH, ppm or NTU values.
 * ADC readings use the ESP32 eFuse calibration (`analogReadMilliVolts`, 11 dB attenuation,
   roughly 0.15–2.45 V is the most linear region per Espressif). Each reading is a trimmed mean of
   32 samples.
+
+## Calibration needed by the forecast models
+
+The Random Forest models (docs/forecasting.md) expect each sensor in the unit it was trained on.
+A wrong calibration silently shifts every prediction, and values outside the training range are
+downgraded to *experimental*.
+
+| Sensor | Unit expected by the models | What to calibrate |
+|---|---|---|
+| pH | pH units | two-point calibration (pH 4 and 7 buffers) -> `PH_SLOPE`, `PH_OFFSET` |
+| Temperature | °C | DS18B20 is factory calibrated; check against a reference thermometer |
+| TDS | ppm = 0.5 × conductivity at 25 °C (µS/cm), the DFRobot definition | `TDS_K_FACTOR` with a reference conductivity/TDS solution |
+| Turbidity | NTU (the river model was trained on FNU, accepted as equal to NTU) | fit `TURBIDITY_A/B/C` against NTU standards |
+| Water level | cm: `cm = (rawMv - WATER_LEVEL_DRY_MV) / WATER_LEVEL_MV_PER_CM` | read `rawMv` with the strip dry, then at a known depth (e.g. 3 cm), and set the two constants in `config.h` |
+
+The strip only covers about 4 cm, so on the device the water-level forecast describes changes
+near the strip. The models predict level **changes** in cm, so a sensor with a larger range (e.g. an
+ultrasonic JSN-SR04T giving cm) can replace the strip by changing only the conversion in `sensors.cpp`.
 
 ## Reference notes
 

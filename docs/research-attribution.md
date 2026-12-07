@@ -22,9 +22,17 @@ bases; the output is a 0–100 index with Normal/Warning/Critical severity.
 results of this project and are not claimed.** This prototype has not been field-validated,
 calibrated on the actual hardware, or benchmarked for forecast accuracy.
 
-Holt's damped-trend method: Gardner, E. S. & McKenzie, E. (1985), *Forecasting trends in time
-series*, Management Science 31(10); formulation as in Hyndman & Athanasopoulos, *Forecasting:
-Principles and Practice*.
+Forecasting: Random Forest regression (Breiman, L. (2001), *Random Forests*, Machine Learning
+45(1)), trained with scikit-learn 1.5.2 (Pedregosa et al. (2011), JMLR 12). Training data:
+USGS National Water Information System, station 07143672 (Little Arkansas River at Highway 50
+near Halstead, KS), instantaneous values 2015–2019, provisional data, public domain (U.S.
+Geological Survey). TDS uses the station regression from https://nrtwq.usgs.gov/pdfs/07143672/pdfs/p99401_1.pdf.
+The public ThingSpeak channels in the dataset were audited but not used for training (see
+`tools/ml/reports/eligibility.md`); their licences were not verified.
+
+Holt's damped-trend method (former operational model, now only an offline benchmark): Gardner,
+E. S. & McKenzie, E. (1985), *Forecasting trends in time series*, Management Science 31(10);
+formulation as in Hyndman & Athanasopoulos, *Forecasting: Principles and Practice*.
 
 Guidance cited in `contracts/profiles.json`: WHO Guidelines for Drinking-water Quality (4th ed.,
 incorporating the 1st and 2nd addenda), WHO turbidity technical brief (2017), US EPA National

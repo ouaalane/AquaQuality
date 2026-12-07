@@ -3,7 +3,7 @@
 #include <string.h>
 
 static const Profile PROFILES[PROFILE_COUNT] = {
-    {"normal_water", "Normal Water",
+    {"normal_water", "Natural Freshwater",
      {
          //  p1     p2     p3      p4     low       middle    high
          {6.0f, 6.8f, 8.2f, 9.0f, BAD, GOOD, BAD},                // pH

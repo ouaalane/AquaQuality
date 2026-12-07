@@ -10,7 +10,7 @@
  *   cd backend && npm run build && cd .. && node tools/dev-stack.mjs [--port 8090] [--tick 2]
  *
  * Everything the simulated device produces carries simulated:true (synthetic data). No auth on the
- * dev broker; the admin token is printed. Uses backend devDependencies (aedes, mongodb-memory-server,
+ * dev broker. Uses backend devDependencies (aedes, mongodb-memory-server,
  * ws via mqtt) — run `npm ci` in backend/ first.
  */
 import { createServer, request as httpRequest } from 'node:http';
@@ -28,7 +28,7 @@ const fromBackend = (m) => import(pathToFileURL(req.resolve(m)).href);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8' };
 
-export async function startDevStack({ port = 8090, tickSec = 2, deviceId = 'aqua-01', adminToken = 'dev-admin-token', prefillMinutes = 360, log = console.log } = {}) {
+export async function startDevStack({ port = 8090, tickSec = 2, deviceId = 'aqua-01', prefillMinutes = 360, log = console.log } = {}) {
   const { Aedes } = await fromBackend('aedes');
   // Reuse the binary cached by the backend test-suite instead of downloading again.
   process.env.MONGOMS_DOWNLOAD_DIR ??= path.join(backendDir, 'node_modules', '.cache', 'mongodb-memory-server');
@@ -49,27 +49,23 @@ export async function startDevStack({ port = 8090, tickSec = 2, deviceId = 'aqua
   const cfg = loadConfig({
     deviceIds: [deviceId],
     http: { host: '127.0.0.1', port: 0 },
-    mqtt: { url: mqttUrl, clientId: 'aqua-backend-dev', maxPayloadBytes: 32768 },
+    mqtt: { url: mqttUrl, clientId: 'aqua-backend-dev' },
     mongo: { url: mongod.getUri(), dbName: 'aqua_dev', writeConcernW: 1 },
-    adminToken, commandRetrySec: 5, offlineAfterSec: 30,
+    offlineAfterSec: 30,
   }, false);
   const app = createApp(cfg, { logLevel: 'warn' });
   await app.start();
   const backendPort = app.http.server.address().port;
 
-  const sim = new SimDevice({ deviceId, url: mqttUrl, connect: mqtt.connect, profileId: 'aquarium', seqStart: 1000, log: (m) => log(`[sim] ${m}`) });
+  const sim = new SimDevice({ deviceId, url: mqttUrl, connect: mqtt.connect, profileId: 'aquarium', log: (m) => log(`[sim] ${m}`) });
   await sim.start();
-  await sim.publishStatus(true);
-  // Prefill history: one SIMULATED record per minute for the last `prefillMinutes`, delivered as backfill.
+  // Prefill history: one SIMULATED reading per minute for the last `prefillMinutes`, sent like an SD outbox.
   sim.offline = true;
   const now = Date.now();
   for (let m = prefillMinutes; m > 0; m--) await sim.tick(now - m * 60_000);
   sim.offline = false;
-  for (let i = 0; i < 400 && sim.pending.size > 0; i++) {
-    await sim.backfill(3000);
-    await new Promise((r) => setTimeout(r, 40));
-  }
-  await sim.forecastCycle(true);
+  await sim.flushOutbox();
+  await sim.publishForecast();
   const stopLoop = sim.runLoop({ intervalMs: tickSec * 1000, forecastEvery: 30, statusEvery: 5 });
 
   const dashDir = path.join(root, 'dashboard');
@@ -109,10 +105,10 @@ window.AQUA_CONFIG.mqttPassword = 'dev-no-auth';
   const url = `http://127.0.0.1:${server.address().port}/`;
 
   return {
-    url, adminToken, sim, app, mqttUrl,
+    url, sim, app, mqttUrl,
     async stop() {
       stopLoop();
-      await sim.stop({ graceful: false }).catch(() => {});
+      await sim.stop().catch(() => {});
       wss.close();
       await new Promise((r) => server.close(r));
       await app.stop();
@@ -127,7 +123,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const { parseArgs } = await import('node:util');
   const { values } = parseArgs({ options: { port: { type: 'string', default: '8090' }, tick: { type: 'string', default: '2' } } });
   const s = await startDevStack({ port: Number(values.port), tickSec: Number(values.tick) });
-  console.log(`\n[DEV STACK — SIMULATED DEVICE, in-memory DB, test-only broker]\n  dashboard: ${s.url}\n  admin token (POST /api/config, /api/reset): ${s.adminToken}\n  MQTT password: any (dev broker has no auth)\n  Ctrl+C to stop`);
+  console.log(`\n[DEV STACK — SIMULATED DEVICE, in-memory DB, test-only broker]\n  dashboard: ${s.url}\n  MQTT password: any (dev broker has no auth)\n  Ctrl+C to stop`);
   const quit = async () => { await s.stop(); process.exit(0); };
   process.on('SIGINT', quit);
   process.on('SIGTERM', quit);

@@ -98,12 +98,10 @@ field. Recovery margins (`margin`) define the alarm hysteresis boundaries and ar
 Changing a profile: edit `profiles.json`, **bump its `version`**, run
 `node tools/gen-profiles.mjs` and `node tools/gen-rule-docs.mjs`, rebuild firmware, restart the backend.
 
-## Alarm hysteresis (approved policy, `alarm.cpp`)
+## Alarm hysteresis (`alarm.h`)
 
-* ON immediately for any current Warning/Critical, any fault (invalid/unknown required input,
-  zero activation) or low/unknown water level.
-* OFF only after **3 consecutive** valid cycles with severity Normal, no warning/critical/fault
-  diagnostic, level Normal, and every channel affected during the episode inside its recovery band
-  (`warnLow + margin … warnHigh − margin`). Any other cycle resets the counter.
+* The LED + buzzer turn ON immediately for a **Critical** reading only. Warning and Fault readings
+  (including a low water level) are reported on the dashboard but never switch the LED or buzzer.
+* OFF only after **3 consecutive** readings that are not Critical. A Critical reading resets the counter.
 * Forecasts never drive the physical alarm. After reboot the first cycle re-evaluates actual
-  readings; a water reset does not clear the physical alarm state.
+  readings; "water replaced" switches the alarm off.

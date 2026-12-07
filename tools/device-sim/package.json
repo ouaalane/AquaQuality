@@ -2,7 +2,7 @@
   "name": "aqua-quality-device-sim",
   "version": "1.0.0",
   "private": true,
-  "description": "SIMULATED AQua Quality device speaking contract v1 (synthetic data, simulated=true).",
+  "description": "SIMULATED AQua Quality device speaking the simple protocol of contracts/README.md (synthetic data, simulated=true).",
   "type": "module",
   "bin": { "aqua-device-sim": "cli.mjs" },
   "scripts": { "start": "node cli.mjs" },

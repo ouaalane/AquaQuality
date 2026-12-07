@@ -5,3 +5,6 @@ firmware/AQuaQuality/secrets.h
 *.env
 !*.env.example
 .env
+tools/ml/out/
+__pycache__/
+.pytest_cache/

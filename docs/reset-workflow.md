@@ -1,57 +1,52 @@
-# Water replacement: coordinated complete historical reset
+# Water replacement and environment change
 
-The only approved complete deletion of monitoring history. It never runs automatically (not from
-a forecast, an alert or a top-up).
+Simplified protocol v2 (`contracts/README.md`): plain MQTT commands, no application-level ACK and
+no generations. The device confirms a command through its next `status` message.
 
-## Sequence
+## Water replaced
 
-```
-Dashboard            Backend (Node)                    Broker             ESP32
- | confirm dialog       |                                 |                  |
- |-- POST /api/reset -->| persist resetId, state=pending  |                  |
- |   {confirm:"WATER_REPLACED"}  (existing pending -> same resetId)          |
- |<-- 202 {resetId} ----|-- reset {resetId, expectedGeneration} (QoS1, not retained) -->|
- |                      |   re-sent on reconnect / every AQUA_COMMAND_RETRY_SEC         |
- |                      |                                 |  1. NVS: pendingResetId, gen+1,
- |                      |                                 |     new session, phase=1 (BEFORE deleting)
- |                      |                                 |  2. archive: new generation dir
- |                      |<-- reset_ack in_progress -------|     (new writes can't mix)
- |                      |                                 |  3. worker: delete /aq/g<old>…,
- |                      |                                 |     verify none left
- |                      |<-- reset_ack applied {previousGeneration, generation} ------|
- |                      | delete Mongo telemetry/summaries/forecasts of all generations < new
- |                      | (idempotent, resumable), invalidate retained live state,
- |                      | publish empty live_telemetry/live_forecast, live_reset=applied
- |<== live_reset (MQTT/WSS) ==                             |                  |
-```
+1. **Dashboard.** The user presses *Water replaced* and confirms explicitly. The dashboard calls
+   `POST /api/water-replaced` with `{ "confirm": "WATER_REPLACED" }` (no token).
+2. **Backend.**
+   1. Records `resetAt` for the device.
+   2. Deletes the device's telemetry and latest forecast in MongoDB.
+   3. Publishes `{"command":"water_replaced"}` on `aqua/<dev>/command` (QoS 1). The device uses a
+      persistent session, so a command sent while it is offline is delivered at reconnection.
+   4. From then on, telemetry with `time < resetAt` and forecasts with `createdAt < resetAt` are
+      ignored, so delayed MQTT messages cannot restore deleted data. MQTT messages and the deletes
+      are processed one at a time in a single queue.
+3. **ESP32.**
+   1. Deletes `/data`, `/summary`, the outbox and `/forecast` (hourly history and forecast
+      snapshot).
+   2. Clears the hourly history in RAM and cancels any running forecast.
+   3. Resets the alarm.
+   4. Publishes an **unavailable forecast** (`not_enough_history`) that replaces the retained one,
+      then a `status`.
+   5. **`/models` (the trained Random Forest models and their manifest) is never deleted.**
+4. **Afterwards.** Mamdani assessment and alarms resume with the next reading. Forecasts come back
+   once a sensor has 72 uninterrupted valid hours (3 days → 24 h horizon). Nothing is retrained.
 
-* Sensing, Mamdani assessment and the physical alarm continue throughout. The alarm state is not
-  cleared by the reset; it reflects actual readings.
-* Duplicate `reset` with an already applied `resetId` → the same `applied` ack, nothing deleted.
-  A repeated in-progress `resetId` → `in_progress`. A different reset while one is pending →
-  `rejected (reset_in_progress)`; a stale `expectedGeneration` → `rejected (generation_mismatch)`.
-* Device reboot during cleanup: `resetPhase = 1` in NVS → cleanup resumes at boot before the
-  `applied` ack is sent. Backend restart: reset state is persisted in MongoDB and resumed.
-* Offline device: the backend reports `pending` and never claims deletion; the same `resetId` is
-  retried on reconnect.
-* Late messages of a deleted generation are answered `obsolete` and never resurrect old history.
-  The device itself drops queued pre-reset telemetry and never back-fills an older generation.
+## Environment (profile) change
 
-## Deletion scope
+1. `POST /api/profile` with `{ "profileId": … }`. The backend deletes the stored forecast and
+   publishes `set_profile`. From then on it ignores forecasts with another `profileId` or created
+   before the change.
+2. The ESP32:
+   1. Saves the profile (NVS).
+   2. Clears the hourly history and `/forecast`, because history from another environment is never
+      fed to the new models.
+   3. Publishes an unavailable forecast, then a `status` with the new `profileId`.
+   4. Its next forecast uses only the models of the new environment, and there is never a fallback
+      to another environment's models.
+3. Measurements in `/data` are kept: the water itself did not change.
 
-Deleted: every pre-reset generation directory on the SD card (raw and summary chunks, ACK
-ledgers, pending deliveries, forecasting buckets, latest forecast snapshot and scratch slots,
-fitted model state, forecast delivery state) and, in MongoDB, all telemetry/summaries/forecasts
-of the device with generation lower than the new one, plus cached live state.
+## Limits (by design of the simplified protocol)
 
-Retained: NVS configuration (profile selection, approved horizon, Wi-Fi/MQTT settings are
-compiled in), profile definitions, sensor/GPIO conversion settings, device identity, firmware,
-the device-global record sequence and the minimal reset metadata (`lastResetId`, generation)
-needed for idempotence. The SD card is not formatted; NVS is not erased. Logical deletion only:
-no forensic secure erase, no deletion of external backups.
-
-## After the reset
-
-Mamdani assessment resumes immediately. Holt starts with no history: forecasts are unavailable
-until the first tier (1 day of eligible buckets) and every horizon must be earned again under the
-same validation gate. The dashboard shows the new session with empty charts until data arrives.
+* There is no application-level ACK. If the device stays offline, the backend has already deleted
+  its own data while the device has not yet received the command. The persistent MQTT session
+  delivers it later.
+* If the device clock is not set when the command arrives, its unavailable forecast carries
+  `createdAt` 1970.
+  * The backend ignores it.
+  * It still replaces the retained message on the broker, so the dashboard no longer shows the old
+    forecast.

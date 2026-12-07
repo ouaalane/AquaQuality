@@ -1,0 +1,299 @@
+[
+  {
+    "page": 2,
+    "label": "i",
+    "title": "Dédicace et remerciements",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 420.0,
+    "bottom_pt": 353.9
+  },
+  {
+    "page": 3,
+    "label": "ii",
+    "title": "Résumé",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 519.7,
+    "bottom_pt": 254.2
+  },
+  {
+    "page": 4,
+    "label": "iii",
+    "title": "Abstract",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 519.7,
+    "bottom_pt": 254.2
+  },
+  {
+    "page": 5,
+    "label": "iv",
+    "title": "Nomenclature",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 548.5,
+    "bottom_pt": 225.4
+  },
+  {
+    "page": 6,
+    "label": "v",
+    "title": "Table des matières",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 526.3,
+    "bottom_pt": 247.6
+  },
+  {
+    "page": 7,
+    "label": "vi",
+    "title": "Listes des figures et des tableaux",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 556.1,
+    "bottom_pt": 217.8
+  },
+  {
+    "page": 8,
+    "label": "1",
+    "title": "Introduction générale",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 503.9,
+    "bottom_pt": 270.0
+  },
+  {
+    "page": 9,
+    "label": "2",
+    "title": "Présentation et objectifs",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 591.0,
+    "bottom_pt": 182.8
+  },
+  {
+    "page": 10,
+    "label": "3",
+    "title": "Internet des objets et couches du système",
+    "font_size": 12,
+    "figure_scale": 0.88,
+    "content_height_pt": 713.9,
+    "bottom_pt": 60.0
+  },
+  {
+    "page": 11,
+    "label": "4",
+    "title": "Besoins et domaines d’utilisation",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 588.6,
+    "bottom_pt": 185.3
+  },
+  {
+    "page": 12,
+    "label": "5",
+    "title": "Étude de la solution et cahier des charges",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 611.3,
+    "bottom_pt": 162.6
+  },
+  {
+    "page": 13,
+    "label": "6",
+    "title": "Vue d’ensemble du matériel",
+    "font_size": 12,
+    "figure_scale": 0.88,
+    "content_height_pt": 708.6,
+    "bottom_pt": 65.2
+  },
+  {
+    "page": 14,
+    "label": "7",
+    "title": "La carte ESP32",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 627.8,
+    "bottom_pt": 146.0
+  },
+  {
+    "page": 15,
+    "label": "8",
+    "title": "Les capteurs de pH et de température",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 598.6,
+    "bottom_pt": 175.3
+  },
+  {
+    "page": 16,
+    "label": "9",
+    "title": "TDS, turbidité et niveau d’eau",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 621.3,
+    "bottom_pt": 152.6
+  },
+  {
+    "page": 17,
+    "label": "10",
+    "title": "Affichage, alarme et carte mémoire",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 627.4,
+    "bottom_pt": 146.5
+  },
+  {
+    "page": 18,
+    "label": "11",
+    "title": "Branchement et réalisation pratique",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 708.9,
+    "bottom_pt": 65.0
+  },
+  {
+    "page": 19,
+    "label": "12",
+    "title": "Les technologies du projet",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 626.4,
+    "bottom_pt": 147.5
+  },
+  {
+    "page": 20,
+    "label": "13",
+    "title": "Le programme de l’ESP32",
+    "font_size": 11.5,
+    "figure_scale": 0.88,
+    "content_height_pt": 680.9,
+    "bottom_pt": 93.0
+  },
+  {
+    "page": 21,
+    "label": "14",
+    "title": "Le réseau : Wi-Fi et MQTT",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 710.2,
+    "bottom_pt": 63.7
+  },
+  {
+    "page": 22,
+    "label": "15",
+    "title": "Serveur et base de données",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 608.0,
+    "bottom_pt": 165.9
+  },
+  {
+    "page": 23,
+    "label": "16",
+    "title": "L’interface web et les mesures actuelles",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 616.4,
+    "bottom_pt": 157.5
+  },
+  {
+    "page": 24,
+    "label": "17",
+    "title": "Historique et prévisions",
+    "font_size": 12,
+    "figure_scale": 0.88,
+    "content_height_pt": 704.5,
+    "bottom_pt": 69.4
+  },
+  {
+    "page": 25,
+    "label": "18",
+    "title": "Profils, stockage et maintenance",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 700.2,
+    "bottom_pt": 73.7
+  },
+  {
+    "page": 26,
+    "label": "19",
+    "title": "Fonctionnement général",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 685.3,
+    "bottom_pt": 88.6
+  },
+  {
+    "page": 27,
+    "label": "20",
+    "title": "Présentation du prototype réalisé",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 640.6,
+    "bottom_pt": 133.2
+  },
+  {
+    "page": 28,
+    "label": "21",
+    "title": "Essais et observations",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 611.3,
+    "bottom_pt": 162.6
+  },
+  {
+    "page": 29,
+    "label": "22",
+    "title": "Analyse de l’eau et prévision : principe simple",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 635.0,
+    "bottom_pt": 138.9
+  },
+  {
+    "page": 30,
+    "label": "23",
+    "title": "Bilan et améliorations possibles",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 654.5,
+    "bottom_pt": 119.4
+  },
+  {
+    "page": 31,
+    "label": "24",
+    "title": "Conclusion générale et perspectives",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 486.9,
+    "bottom_pt": 287.0
+  },
+  {
+    "page": 32,
+    "label": "25",
+    "title": "Annexe A — Repères de branchement",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 651.3,
+    "bottom_pt": 122.6
+  },
+  {
+    "page": 33,
+    "label": "26",
+    "title": "Annexe B — Guide d’utilisation",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 591.9,
+    "bottom_pt": 182.0
+  },
+  {
+    "page": 34,
+    "label": "27",
+    "title": "Annexe C — Essais à poursuivre",
+    "font_size": 12,
+    "figure_scale": 1,
+    "content_height_pt": 555.5,
+    "bottom_pt": 218.4
+  }
+]

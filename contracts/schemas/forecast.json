@@ -1,18 +1,73 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aqua-quality.local/schemas/forecast.json",
-  "title": "Device -> backend latest forecast snapshot (aqua/<dev>/forecast)",
-  "allOf": [
-    {
-      "$ref": "common.json#/$defs/envelopeBase"
-    }
-  ],
+  "title": "aqua/<dev>/forecast (device -> backend, retained): Random Forest forecast computed on the ESP32",
+  "$comment": "Rules a schema cannot express (values.length == horizonHours / stepHours, ...) are checked by backend/src/validation.ts.",
+  "type": "object",
+  "required": ["deviceId", "simulated", "createdAt", "profileId", "environment", "available", "reason", "historyHours",
+               "originTime", "stepHours", "horizonHours", "sensors", "urgent"],
+  "additionalProperties": false,
   "properties": {
-    "kind": {
-      "const": "forecast"
+    "deviceId": { "$ref": "common.json#/$defs/deviceId" },
+    "simulated": { "type": "boolean" },
+    "createdAt": { "$ref": "common.json#/$defs/time" },
+    "profileId": { "$ref": "common.json#/$defs/profileId" },
+    "environment": { "type": "string", "pattern": "^[a-z0-9_]{1,40}$" },
+    "available": { "type": "boolean" },
+    "reason": { "type": ["string", "null"], "maxLength": 40 },
+    "historyHours": { "type": "number", "minimum": 0 },
+    "originTime": { "$comment": "null only in an unavailable forecast (firmware: no complete hour yet)", "oneOf": [{ "$ref": "common.json#/$defs/time" }, { "type": "null" }] },
+    "stepHours": { "type": "integer", "minimum": 1, "maximum": 24 },
+    "horizonHours": { "type": "integer", "minimum": 0, "maximum": 720 },
+    "sensors": {
+      "type": "object",
+      "required": ["ph", "temperature", "tds", "turbidity", "waterLevel"],
+      "additionalProperties": false,
+      "properties": {
+        "ph": { "$ref": "#/$defs/sensor" },
+        "temperature": { "$ref": "#/$defs/sensor" },
+        "tds": { "$ref": "#/$defs/sensor" },
+        "turbidity": { "$ref": "#/$defs/sensor" },
+        "waterLevel": { "$ref": "#/$defs/sensor" }
+      }
     },
-    "payload": {
-      "$ref": "common.json#/$defs/forecastPayload"
+    "urgent": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["hoursAhead", "time", "parameter", "problem", "severity", "value", "limit"],
+          "additionalProperties": false,
+          "properties": {
+            "hoursAhead": { "type": "number", "minimum": 0 },
+            "time": { "$ref": "common.json#/$defs/time" },
+            "parameter": { "$ref": "common.json#/$defs/parameter" },
+            "problem": { "enum": ["too_low", "too_high"] },
+            "severity": { "enum": ["warning", "critical"] },
+            "value": { "type": "number" },
+            "limit": { "type": "number" }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "sensor": {
+      "type": "object",
+      "required": ["status", "reason", "model", "values"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["available", "experimental", "unavailable"] },
+        "reason": { "type": ["string", "null"] },
+        "model": { "type": ["string", "null"], "pattern": "^[a-z0-9_]+/[A-Za-z_]+@[0-9]+$" },
+        "values": { "type": "array", "maxItems": 720, "items": { "type": "number" } }
+      },
+      "oneOf": [
+        { "properties": { "status": { "const": "available" }, "reason": { "type": "null" }, "model": { "type": "string" } } },
+        { "properties": { "status": { "const": "experimental" }, "reason": { "enum": [null, "out_of_training_range"] }, "model": { "type": "string" } } },
+        { "properties": { "status": { "const": "unavailable" }, "model": { "type": "null" },
+            "reason": { "enum": ["not_enough_history", "time_unknown", "no_model", "model_missing", "model_invalid", "sd_unavailable", "invalid_input"] } } }
+      ]
     }
   }
 }

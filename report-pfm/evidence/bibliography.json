@@ -1,0 +1,67 @@
+[
+  [
+    "[1]",
+    "S. Sharma et al., « An Intelligent, low-cost water quality monitoring system with on-device machine learning and cloud integration », Scientific Reports, vol. 16, art. 11106, 2026.",
+    "https://doi.org/10.1038/s41598-026-37287-3"
+  ],
+  [
+    "[2]",
+    "Espressif Systems, ESP32 Series Datasheet, v5.3 ; documentation des interfaces et contraintes électriques.",
+    "https://documentation.espressif.com/esp32_datasheet_en.pdf"
+  ],
+  [
+    "[3]",
+    "Analog Devices / Maxim Integrated, DS18B20 — Programmable Resolution 1-Wire Digital Thermometer, rev. 6, 2019.",
+    "https://www.analog.com/media/en/technical-documentation/data-sheets/DS18B20.pdf"
+  ],
+  [
+    "[4]",
+    "DFRobot, Gravity Analog TDS Sensor, SEN0244, fiche technique. Référence de module comparable.",
+    "https://wiki.dfrobot.com/sen0244"
+  ],
+  [
+    "[5]",
+    "DFRobot, Gravity Analog Turbidity Sensor, SEN0189, fiche technique. Référence de module comparable.",
+    "https://wiki.dfrobot.com/sen0189"
+  ],
+  [
+    "[6]",
+    "E. H. Mamdani et S. Assilian, « An experiment in linguistic synthesis with a fuzzy logic controller », International Journal of Man-Machine Studies, vol. 7, no 1, p. 1–13, 1975.",
+    "https://doi.org/10.1016/S0020-7373(75)80002-2"
+  ],
+  [
+    "[7]",
+    "L. Breiman, « Random Forests », Machine Learning, vol. 45, p. 5–32, 2001.",
+    "https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf"
+  ],
+  [
+    "[8]",
+    "OASIS, MQTT Version 3.1.1, OASIS Standard, 29 octobre 2014, sections QoS 1 et publication/abonnement.",
+    "https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html"
+  ],
+  [
+    "[9]",
+    "U.S. Geological Survey, station 07143672, Little Arkansas River at Highway 50 near Halstead, Kansas, données de qualité d’eau et de niveau.",
+    "https://nrtwq.usgs.gov/explore/dyplot?site_no=07143672&pcode=00400"
+  ],
+  [
+    "[10]",
+    "U.S. EPA, Secondary Drinking Water Standards: Guidance for Nuisance Chemicals, recommandations secondaires pH et TDS.",
+    "https://www.epa.gov/sdwa/secondary-drinking-water-standards-guidance-nuisance-chemicals"
+  ],
+  [
+    "[11]",
+    "OMS, Guidelines for drinking-water quality, 4e éd., premier et deuxième addenda, 2022.",
+    "https://www.who.int/publications/i/item/9789240045064"
+  ],
+  [
+    "[12]",
+    "OMS, Guidelines for safe recreational water environments, vol. 2, Swimming pools and similar environments, 2006.",
+    "https://www.who.int/publications/i/item/9241546808"
+  ],
+  [
+    "[13]",
+    "Eclipse Foundation, Eclipse Mosquitto, documentation du broker MQTT.",
+    "https://mosquitto.org/man/mosquitto-8.html"
+  ]
+]

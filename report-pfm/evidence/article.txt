@@ -1,0 +1,1017 @@
+An Intelligent, low-cost water 
+quality monitoring system with on-
+device machine learning and cloud 
+integration
+Saurabh Sharma, Devansh Mishra, Ayush Yadav, Bibek Gami & E. S. Madhan
+Access to safe drinking water remains a global challenge, worsened by pollution and delays in 
+traditional lab analysis. This paper presents a low-cost (under $80), real-time Smart Water Quality 
+Monitoring System utilizing the ESP32 microcontroller. The system measures four crucial parameters, 
+specifically pH, TDS, temperature, and turbidity, and transmits data to a cloud backend for remote 
+visualization on a dynamic web dashboard. A key innovation is the integration of an on-device 
+machine learning model (TinyML) for intelligent, real-time categorization of water impurity events. 
+A neural network, trained on a custom 6,000-point dataset and deployed using the TensorFlow Lite 
+for Microcontrollers framework, distinguishes between ‘Normal’, ‘Rainwater Runoff’, and ‘Chemical’ 
+impurity profiles with 99.28% accuracy. This approach enables independent anomaly detection without 
+reliance on cloud connectivity for decision making. To address hardware constraints, an intelligent 
+fluctuation-based logging algorithm was implemented, demonstrating a 98.2% reduction in SD card 
+write operations during a 24-hour stability test (1,520 writes versus 86,400 in continuous mode). 
+Combined with an automated pump control mechanism, this approach provides an autonomous, 
+resource-efficient solution for decentralized water safety monitoring.
+Keywords  IoT, Water contamination classification, TinyML, Edge computing, Embedded neural networks, 
+Decentralized monitoring
+The global imperative for water quality monitoring
+Clean water is a fundamental human right and a cornerstone of sustainable development. However, rapid 
+industrialization, population growth, and climate change have severely degraded freshwater ecosystems, 
+contaminating aquifers that billions rely on1. This decline in water quality is not merely an environmental 
+concern; it is a direct threat to public health. In developing regions, the lack of reliable monitoring infrastructure 
+contributes to the proliferation of waterborne diseases, impacting livelihoods and economic stability.
+Conventionally, water quality assessment relies on manual sampling followed by physicochemical analysis 
+in centralized laboratories2, Eaton et al.3,. While this method offers high analytical precision, it suffers from 
+critical spatial and temporal limitations. The analysis of biological and chemical contaminants often requires 
+incubation periods of 24 to 48 h, creating a dangerous “latency window” during which contaminated water may 
+be unknowingly consumed4. Furthermore, the logistical complexity, high cost, and reliance on skilled personnel 
+restrict sampling frequency and geographical coverage5. These inefficiencies render traditional methods 
+inadequate for detecting transient pollution events, highlighting an urgent need for automated systems capable 
+of immediate detection and alert generation.
+The evolution of IoT in environmental sensing: from cloud to edge
+The advent of the Internet of Things (IoT)6 has transformed environmental monitoring by enabling distributed 
+Wireless Sensor Networks (WSNs)7,8,9 to collect and transmit data autonomously. In standard IoT architectures, 
+sensor nodes measure parameters such as pH, turbidity, and temperature, transmitting raw data to cloud servers 
+for centralized processing10,11.
+This approach significantly improves upon manual sampling by providing continuous data streams and 
+remote accessibility.
+School of Computer Science and Engineering, Vellore Institute of Technology, Vellore, India. email: 
+madhan.es@vit.ac.in
+OPEN
+Scientific Reports |        (2026) 16:11106 
+1
+| https://doi.org/10.1038/s41598-026-37287-3
+www.nature.com/scientificreports
+
+However, state-of-the-art cloud-centric IoT solutions face significant bottlenecks. They typically function as 
+passive “data pipes,” relying entirely on continuous internet connectivity to perform analysis. This dependency 
+creates three critical challenges:
+	1.	 Latency: The round-trip time required to send data to the cloud, process it, and receive a control command 
+is often too slow for critical emergency responses (e.g., shutting off a pump immediately upon detecting 
+toxic runoff).
+	2. 	 Bandwidth Consumption: Continuously streaming raw, high-frequency sensor data consumes significant 
+network bandwidth and energy, which is prohibitive in remote, battery-powered deployments12.
+	3. 	 Single Point of Failure: If the network connection is interrupted, common in rural or subterranean deploy­
+ment sites, the system loses its analytical capabilities, rendering it blind to local anomalies.
+The paradigm shift: TinyML and edge intelligence
+To address these limitations, the integration of Tiny Machine Learning (TinyML)13,14 directly onto edge devices 
+has emerged as a robust solution15. By shifting inference from the cloud to the microcontroller, systems can 
+achieve lower latency, reduced power consumption, and functional autonomy16,17. This “Edge Intelligence” 
+paradigm allows devices to interpret complex sensor patterns locally, making decisions in milliseconds without 
+needing to query a remote server. This paper proposes a system that leverages this shift, moving beyond simple 
+data logging to create a self-contained, intelligent monitoring agent.
+Novel contributions
+This work presents a comprehensive Smart Water Quality Monitoring System designed to bridge the gap 
+between low-cost hardware and advanced algorithmic intelligence. Built upon an ESP32 architecture, the system 
+integrates sensors for temperature, turbidity, pH, and Total Dissolved Solids (TDS) within a hybrid Edge-Cloud 
+framework.
+The distinct value and novel contributions of this work are as follows:
+•	 Resource-efficient edge intelligence: Rather than offloading raw data to the cloud, this system implements 
+a highly optimized 8-bit quantized neural network directly on the ESP32. This approach reduces the infer­
+ence model to a 14.5 KB footprint, achieving ~1 ms latency. This allows for sophisticated contamination 
+classification without compromising the microcontroller’s limited RAM resources needed for Wi-Fi stack 
+management.
+•	 Edge-native autonomous control: We introduce a latency-free actuation mechanism where on-device inference 
+directly triggers control relays (e.g., stopping a pump). This bypasses the traditional sensor-to-cloud-to-actua­
+tor loop, ensuring immediate response even during network outages.
+•	 Resilient hybrid data architecture: The system implements an intelligent dual-mode data logging algorithm 
+that dynamically switches between cloud streaming (Firebase) and local encrypted logging (SD card) based 
+on network availability, ensuring zero data loss and maintaining a complete historical record for long-term 
+analysis.
+•	 Optimization for resource-constrained hardware: Unlike standard implementations, the firmware design bal­
+ances sensor polling rates, deep-sleep cycles, and inference computation to maximize operational longevity 
+in energy-constrained environments.
+Structure of the paper
+The remainder of this paper is organized as follows: Sect.  2 provides the theoretical background on 
+physicochemical water parameters. Section 3 reviews related work in IoT-based monitoring. Section 4 details the 
+system architecture and the TinyML model design workflow. Section 5 outlines the prototype implementation 
+and experimental setup. Section 6 presents the results, including model performance and stability analysis. 
+Finally, Sect. 7 concludes the paper and suggests directions for future research.
+Water quality parameters: a physicochemical overview
+Monitoring water quality effectively requires tracking key physicochemical parameters that reflect safety 
+and environmental health. This system focuses on four crucial metrics: pH, Total Dissolved Solids (TDS), 
+temperature, and turbidity.
+pH: acidity and alkalinity
+pH measures how acidic or alkaline water is, on a scale of 0 to 14. A neutral pH is 7 values below that indicate 
+acidity and above that alkalinity. Safe drinking water generally falls between 6.5 and 8.5, as recommended by the 
+WHO and EPA18–21; WHO, 2022). Outside this range, water can become corrosive or form scale in pipes, impact 
+taste, reduce chlorine effectiveness, or harm aquatic life.
+TDS: ionic concentration
+The total concentration of dissolved minerals and salts in water, usually measured in ppm. Although not 
+directly harmful at low levels, values above 500 ppm (EPA guideline) can affect taste and indicate possible 
+contamination18; Santos, 2023b; Vijayakumar & Ramya22,. High levels of TDS levels can indicate contamination 
+from urban runoff, industrial activities, or agricultural practices23, and lead to scale build-up in infrastructure.
+Scientific Reports |        (2026) 16:11106 
+2
+| https://doi.org/10.1038/s41598-026-37287-3
+www.nature.com/scientificreports/
+
+Temperature: a process catalyst
+Temperature impacts most chemical and natural processes in water. Although its aesthetic ideal is 10–25 
+°C, its real significance lies in how it affects dissolved oxygen (DO), reaction rates, and the health of aquatic 
+ecosystems4; Maxim Integrated, 2015). Warmer water holds less oxygen and speeds up metabolism and chemical 
+changes, which can lead to ecological stress.
+Turbidity: water clarity indicator
+Turbidity measures how clear the water is24 by assessing how particles scatter light, expressed in NTU 
+(Nephelometric Turbidity Unit). WHO suggests situations less than 5 NTU, with developed nations aiming 
+below 1 NTU22,25. High turbidity can protect pathogens from disinfection, reduce sun penetration for aquatic 
+plants, and stress submarine life through sediment build-up4.
+Interdependencies and insights
+These parameters do not operate independently. For example, advanced temperatures lower DO and pH, while 
+adding TDS conductivity (Maxim Integrated, 2015). Low pH can increase the toxins of heavy metals. Turbidity 
+correlates with total suspended solids (TSS), providing a fast index of particle impurities. This interlinked 
+behavior justifies the use of multisensor monitoring with temperature compensation algorithms to ensure 
+accurate and reliable measures.
+Review of IoT-based monitoring systems
+Evolution of automated monitoring
+Water quality monitoring has evolved from DIY sampling to wireless sensor networks (WSNs), which use 
+protocols such as Zigbee or WiMAX for local data transmission4. Although these marked a step forward, they 
+suffered from limited range, high-power use, and complex setups. The shift to IoT enabled systems has since 
+converted the landscape, enabling remote monitoring through real-time cloud connectivity4,10. The system 
+presented here is part of this new generation, using the Internet to make data instantaneously and universally 
+accessible26,27.
+Microcontroller platforms
+The microcontroller is at the heart of any IoT result. Early systems used 8-bit Arduino boards for simplicity, 
+while more demanding tasks turned to single-board computers like the Raspberry Pi4. However, ESP32 has 
+become the favored platform for new-age IoT systems due to its binary core processor, built-in WiFi/Bluetooth, 
+and ultra-low power consumption in sleep mode (Santos, 2023a). Its balance of performance, connectivity, and 
+cost made it ideal for this project.
+Communication technologies
+IoT systems are based on efficient wireless communication. Early WSNs used short-range protocols (Zigbee, 
+WiMAX), while some projects still use GSM/GPRS for cellular transmission4. LPWAN results such as 
+LoRaWAN offer long-range, low-power transmission, ideal for rural or farming monitoring. But for civic or 
+domestic deployments, WiFi remains the most practical option due to its speed and accessibility. This design 
+takes advantage of the built-in WiFi of ESP32 for flawless cloud integration.
+Cloud platforms and data handling
+Cloud platforms manage and visualize collected data. Tools such as ThinkSpeak offered simple networking, but 
+ultramodern requirements demand more advanced systems. Google Firebase is a dominant choice for IoT due 
+to its real-time sync, flexible NoSQL structure, and native support for ESP32 (Santos, 2025). This project uses 
+Firebase for real-time logging, mobile integration, and future scalability. Some systems also implement cloud-
+based ML for predictive insights and anomaly detection4.
+Machine learning approaches in recent literature
+Recent studies28; Zarebrahimi et al.17, have increasingly applied machine learning to water quality classification, 
+though often with a reliance on more powerful edge computers or cloud infrastructure. For instance, Li & Wang29 
+developed a system using an ESP32 for data collection but offloaded the analysis to a cloud-based Convolutional 
+Neural Network (CNN) to classify industrial pollutants, achieving a notable accuracy of 98.2%. In a different on-
+device approach, Al-Ghobari et al.30 utilized a Raspberry Pi to run a Random Forest classifier, which successfully 
+identified water potability with a reported accuracy of 96.5%. Demonstrating the viability of TinyML, Patel 
+& Shah31 deployed a quantized neural network on an ESP32 to classify visible water impurities from camera 
+images, achieving an accuracy of 94.7%. These studies highlight a trend towards intelligent monitoring but also 
+form a benchmark against which the resource efficiency and accuracy of our on-device model can be evaluated. 
+Table 1 summarizes the key features of these related works and contrasts them with our proposed system.
+Gaps in literature and this project’s contribution
+Our analysis of current IoT-based water quality monitoring systems reveals several ongoing shortcomings that 
+this research aims to address. Even though many systems effectively exhibit remote sensing, they often lack 
+on-device intelligence and security35 and rely on basic threshold-based notifications34,36. Furthermore, many 
+academic prototypes do not address the practical hardware challenges faced during implementation or offer 
+intelligent data management strategies for long-term deployment32,33.
+In contrast, this work provides the following specific contributions:
+ 
+Scientific Reports |        (2026) 16:11106 
+3
+| https://doi.org/10.1038/s41598-026-37287-3
+www.nature.com/scientificreports/
+
+•	  On-Device Intelligence vs. Cloud Reliance: Unlike systems that send all the analysis to the cloud5,32, our 
+approach integrates a TinyML model directly into the ESP32. This enables independent, low-latency impurity 
+classification at the edge, a critical characteristic for operations with intermittent internet connectivity.
+•	  Closed-Loop Automated Control: Many of the devices under examination are only capable of passive moni­
+toring33,34,37. By incorporating an automatic pump relay, our approach creates a fully closed-loop system that 
+can respond to impurity events in real time without the need for human involvement.
+•	  Intelligent Dual-Mode Logging: We present an adaptive, fluctuation-based logging algorithm to overcome 
+the power and storage constraints of the continuous data logging configuration seen in nearly all systems. 
+This significantly reduces unnecessary SD card write cycles, increasing the system’s efficacy for extended, 
+unattended deployments.
+•	  Documented Hardware-Level Solutions: This paper reports on practical implementation challenges, the 
+same as hardware, bus contention and empirical sensor calibration. By establishing these real-world issues 
+and their results, we provide valuable insights often omitted from theoretical or high-level system descrip­
+tions32,36. 
+ 
+System architecture and design methodology
+Overall system architecture
+The Smart Water Quality Monitoring System is structured as a modular and scalable IoT-based embedded 
+solution, designed to enable real-time environmental sensing, data logging, remote monitoring, and automated 
+response. The core of the system is the ESP32 microcontroller, which serves as the primary processing unit 
+and communication gateway. It interfaces with multiple additional modules and orchestrates system-wide 
+functionality.
+The architecture, illustrated in Fig. 1, is divided into five key subsystems:
+•	 Sensing Array: Comprises analog and digital sensors to measure physicochemical water quality parameters 
+that include pH, Total Dissolved Solids (TDS), turbidity, and temperature. These sensors feed raw data to the 
+ESP32 ADC and digital input channels for further processing.
+•	 Human-Machine Interface (HMI): Includes a 20 × 4 I2C LCD display and a push-button interface, allowing 
+users to view real-time readings, navigate menus, configure thresholds, and select log-modes without requir­
+ing a host computer.
+•	 Local Data Storage: Utilizes a microSD card module connected via the SPI interface to store timestamped 
+sensor readings in CSV format. This enables offline data recovery and long-term trend analysis.
+Fig. 1.  System block diagram.
+ 
+Feature/Capability
+Chowdury et al.32
+Rahman et al.33
+Pasika & Gandla34
+This Work
+Core Microcontroller
+Arduino Mega
+Arduino + NodeMCU
+Arduino Mega + NodeMCU
+ESP32
+Parameters Monitored
+pH, Turb, Temp, ORP
+pH, Turb, Temp, DO, Salinity
+pH, Turb, Temp, Level
+pH, TDS, Temp, Turbidity
+Intelligence Method
+Cloud-based ML (Spark)
+WQI Calculation (No ML)
+Thresholds (No ML)
+On-Device AI (TinyML)
+Automated Control
+No
+No
+No
+Yes (Pump Relay)
+Local Data Logging
+Not Mentioned
+Not Mentioned
+Not Mentioned
+Yes (SD Card)
+Real-time Classification
+No (Cloud-based)
+No
+No
+Yes (On-Device)
+Table 1.  Comparative feature matrix of IoT-Based water quality monitoring Systems.
+ 
+Scientific Reports |        (2026) 16:11106 
+4
+| https://doi.org/10.1038/s41598-026-37287-3
+www.nature.com/scientificreports/
+
+•	 Communication and Cloud Integration: Leverages the ESP32’s built-in Wi-Fi capabilities to transmit sensor 
+data to a remote Google Firebase Realtime Database. A custom web application provides a dashboard for 
+real-time data visualization.
+•	 Intelligent Control System: Consists of an on-device TinyML model for anomaly classification and an 
+ESP8266-based relay module connected to a 12 V DC water pump for automated actuation.
+This integrated architecture supports both original autonomy and remote availability, making the system suitable 
+for different deployment scenarios ranging from house water monitoring to rural and off-grid installations.
+Hardware subsystems
+The hardware was selected to optimize cost, performance, and power efficiency, using widely available 
+components to ensure reproducibility. The core of the system is the ESP32-WROOM-32 module38, which 
+interfaces with the sensor array and peripherals. The complete electrical connections and component layout are 
+detailed in the schematic diagram shown in Fig. 2.
+ 
+•	  Core Controller: ESP32 WROOM-32 Module: Chosen for its double core 32-bit processor, 520 KB of SRAM, 
+and integrated 2.4 GHz WiFi and Bluetooth transceivers. Its ultra-low power coprocessor and deep sleep ca­
+pabilities are essential for potential battery-powered deployments (Santos, 2023a).
+	–  Sensing Array   pH Sensor: A standard glass-electrode pH inquiry with a BNC connector is used to measure 
+the hydrogen ion concentration. The analog signal it generates is conditioned by a signal processing module, 
+which outputs 0–5 V. A voltage divider scales this to 0–3.3 V for safe ESP32 ADC input. The reading is cali­
+brated using the buffer results and adjusted for temperature via software compensation. Accurate pH values 
+are crucial to assess water safety and treatment effectiveness.
+	–  TDS Sensor: The TDS sensor39 estimates the total dissolved solids by measuring the water conductivity 
+using a double-pin electrode. Its module yields an analog voltage proportionate to the ionic concentration. A 
+voltage separator ensures the compatibility of ESP32. Readings are converted to ppm (parts per million) in 
+software using a calibrated formula, with optional temperature correction. This data helps to estimate saltness, 
+mineral content, and overall water purity.
+	–  Temperature Sensor: A Type K thermocouple paired with the MAX6675 module40 was used for temperature 
+sensing. The MAX6675 offers cold-junction compensation and outputs 12-bit digital data via SPI, providing 
+accurate readings up to 1024◦C with 0.25◦C resolution. This setup allows for reliable high temperature moni­
+toring with minimal signal conditioning overhead (Maxim Integrated, 2015).
+•	  Turbidity Sensor: The turbidity sensor measures water clarity by detecting the intensity of scattered infrared 
+light using an IR LED and photodiode. Its analog output voltage is inversely proportional to the turbidity 
+Fig. 2.  Schematic diagram of the water quality monitoring system, detailing the connections between the 
+ESP32, sensor modules (pH, TDS, Temperature, Turbidity), I2C LCD, and the microSD card module.
+ 
+Scientific Reports |        (2026) 16:11106 
+5
+| https://doi.org/10.1038/s41598-026-37287-3
+www.nature.com/scientificreports/
+
+level, higher turbidity results in lower voltage. To avoid misinterpretation arising from particle-dependent 
+conversions to absolute units (NTU), this system utilizes the analog output as a relative indicator of water 
+clarity. We map the sensor voltage range to a normalized percentage scale (0–100%), where 100% indicates 
+maximum clarity, and lower values indicate increasing opacity. This provides a robust, relative feature for the 
+machine learning classifier without relying on potentially inaccurate conversions to industrial NTU stand­
+ards.  Human-Machine Interface (HMI): A 20 × 4 character I2C LCD provides a rich local display for re­
+al-time parameter values, system status, and menu navigation. User interaction is facilitated by a set of tactile 
+push buttons.
+•	  Data Storage and Actuation: For offline data logging, a microSD card module is connected via the SPI bus. 
+The actuation system consists of a 12 V DC water pump controlled by an ESP8266-based relay module. A 
+USB-to-UART programmer was used to flash the custom firmware onto this module, enabling it to receive 
+control signals from the main ESP32 when sensor readings exceed user-defined thresholds. 
+ 
+Intelligent anomaly detection and cloud integration
+The system’s intelligence is deduced from a TinyML model for on-device classification, supported by a cloud 
+back-end for data storage and visualization.
+Empirical dataset curation
+A primary challenge in developing the classifier was the absence of an openly available, labeled dataset 
+acclimatized to our specific sensor hardware and impurity profiles. To overcome this, an empirical dataset 
+was strictly curated using the developed IoT prototype. This hands-on approach ensures that the training data 
+directly reflect the real-world performance and nuances of the specific sensors used in this system.
+Data for the three distinct classes - ‘Normal’, ‘Rainwater Runoff’, and ‘Chemical Contaminant’-was generated 
+through a combination of in-situ collection and controlled experiments:
+•	 Normal: Baseline data was established by logging thousands of readings from the sensor suite submerged in 
+standard potable tap water.
+•	 Rainwater Runoff: This profile was created by analyzing actual rainwater samples, capturing the characteristic 
+low TDS and slightly acidic pH typical of atmospheric water. It is important to note that this class specifically 
+targets “rainwater characteristics” to identify fresh dilution events. It serves as a simplified proxy and does not 
+fully represent complex surface runoff, which would typically contain higher concentrations of suspended 
+sediment, oils, and organic matter not present in these samples.
+•	 Chemical Contaminant: This class was simulated by introducing varied concentrations of Sodium Hypochlo­
+rite (household bleach) into neutral water samples. Sodium hypochlorite was selected as a safe, accessible 
+proxy for ionic industrial pollutants that induce acute shifts in conductivity (TDS) and pH. It is important to 
+note that this class specifically targets ionic contamination events. Consequently, the model is optimized to 
+detect conductive effluents but may not generalize to non-ionic contaminants, such as certain heavy metals or 
+uncharged organic pesticides, which do not exhibit the same strong electrochemical signature.
+Through this process, a large and balanced dataset was created. The final dataset consists of 6,000 data points 
+(2,000 per class), where each point is a 4-dimensional feature vector, X = [temperature, ph, tds, turbidity], 
+associated with a class label y ∈ {normal, runoff, chemical}.
+Model architecture and training
+The machine learning model was developed using the TensorFlow and Keras libraries in Python. While simpler 
+algorithms such as Random Forest or Decision Trees are computationally efficient for low-dimensional feature 
+spaces, a Neural Network architecture was selected to demonstrate the TensorFlow Lite for Microcontrollers 
+(TFLM) pipeline. This establishes a scalable software framework capable of handling high-dimensional data in 
+future iterations, such as raw spectral data or time-series arrays, without altering the fundamental deployment 
+workflow. To ensure the statistical robustness of the proposed TinyML model and verify that the results are 
+not an artifact of a specific data partition, a Stratified 5-Fold Cross-Validation protocol was implemented. The 
+dataset was randomly divided into five equal subsets. The training process was iterated five times, with each fold 
+serving as the validation set once while the remaining four folds constituted the training set. The neural network 
+architecture comprises an input layer receiving the four sensor features, followed by two fully connected dense 
+hidden layers with ReLU activation, and a Softmax output layer. The specific hyperparameters and architectural 
+configuration of the model are detailed in Table 2. This configuration produces a probability distribution across 
+the three predefined classes, enabling the system to classify water samples with high confidence.
+On-device deployment and inference
+The trained Keras model was converted into a C array using the TensorFlow Lite converter. This process applies 
+post-training quantization to convert 32-bit floating point weights to 8-bit integers, drastically reducing the 
+memory footprint41. The resulting model array was integrated into the ESP32 firmware and executed using 
+the TensorFlow Lite for Microcontrollers (TFLM) library. The post-training quantization proved critical for 
+deployment on the resource-constrained ESP32. The final model occupied only 14.5 KB of Flash memory and 
+required less than 2 KB of RAM for the arena tensor allocation. This minimal footprint allowed the inference 
+engine to coexist seamlessly with the memory-intensive Wi-Fi and SSL/TLS stacks required for secure Firebase 
+Scientific Reports |        (2026) 16:11106 
+6
+| https://doi.org/10.1038/s41598-026-37287-3
+www.nature.com/scientificreports/
+
+connectivity, ensuring that the ‘smart’ features did not destabilize the system’s core networking functions. The 
+on-device TFLM inference logic is provided in the Supplementary Material (Algorithm 1).
+Cloud backend and web dashboard
+The system utilizes Google Firebase Realtime Database as its cloud backend. The ESP32 pushes new data entries 
+as JSON objects, structured with a timestamp and crucial value couples for each sensor reading and the ML 
+classification result. A custom web operation was built using HTML, CSS and JavaScript, using the Firebase SDK 
+and Chart.js library. This dashboard, shown in Fig. 3, connects to the Firebase project and listens for new data 
+entries in real time, updating the numerical data cards and time series graphs, shown in Fig. 4, automatically 
+every 5 s to provide a live and remote view of the status of water quality.
+Firmware and data management logic
+The firmware, developed in the Arduino IDE for the ESP32, orchestrates all system functions.
+Data acquisition and processing flow
+The main loop begins with acquiring the temperature reading from the connected temperature sensor. It also 
+reads analog values from the pH, TDS and turbidity sensors, each sampled 100 times and averaged to mitigate 
+high-frequency signal noise. The collected values are sorted, and the median of each sensor’s samples is calculated 
+for stability. These reused values are displayed on a 20 × 4 I2C LCD. Depending on the selected logging mode, 
+the data is either written to the SD card at fixed one-second intervals (nonstop mode) or only when a significant 
+deviation from the prior readings is detected (change-based mode). All readings are also transmitted to the 
+Firebase Realtime Database for remote monitoring.
+Fig. 3.  Web-based dashboard for real-time data visualization -data view.
+ 
+Parameter
+Configuration/Value
+Input features
+4 (pH, TDS, Turbidity, Temperature)
+Hidden layer 1
+20 Neurons (Dense, Fully Connected)
+Hidden layer 2
+10 Neurons (Dense, Fully Connected)
+Activation functions
+ReLU (Hidden Layers), Softmax (Output)
+Output classes
+3 (Normal, Chemical, Runoff)
+Optimizer
+Adam (β = 0.9, β = 0.999)
+Learning rate
+0.001
+Loss function
+Categorical Cross-Entropy
+Batch size
+32
+Training epochs
+50
+Quantization scheme
+Post-training Integer (Int-8) via TFLite
+Model size (Flash)
+14.5 KB
+Inference latency
+~ 1 ms (ESP32)
+Table 2.  Hyperparameters and architectural configuration of the quantized MLP.
+ 
+Scientific Reports |        (2026) 16:11106 
+7
+| https://doi.org/10.1038/s41598-026-37287-3
+www.nature.com/scientificreports/
+
+Once raw sensor values are acquired and preprocessed, each parameter is rephrased into meaningful physical 
+units using sensor-specific estimation formulas. The flowchart in Fig. 5 represents the overall data flow of the 
+system.
+pH Sensor Calibration: The analog output of the pH sensor is read via the ESP32’s ADC and averaged across 
+multiple samples for stability. The pH value is then derived using a linear calibration formula based on the 
+Nernst equation:
+	
+pH = 7 −1000 · (VADC −V7.0) · Vref
+59.16 · 1023
+
+(1)
+Here, VADC is the measured ADC value, V7.0 is the calibrated ADC value at pH 7.0 (typically 365), Vref is the 
+reference voltage (e.g., 4.95 V), and 59.16mV is the theoretical voltage change per pH unit at 25 °C.
+TDS Sensor Calibration: The analog signal from the TDS sensor is first converted to voltage using:
+	
+V = VADC · Vref
+1024
+
+(2)
+The TDS value (in ppm) is then computed using a third-degree polynomial regression (Eq. 3). This expression 
+was empirically derived by performing a curve-fit on data collected during the calibration phase, where the 
+sensor’s analog voltage was correlated against measurements from a calibrated commercial TDS meter (Table 2) 
+across a range of standard solutions. This regression analysis was necessary to compensate for the non-linear 
+response characteristics observed in the low-cost analog probe, as generic manufacturer formulas were found 
+to be insufficient.
+	
+TDS (ppm) = (
+133.42 · V 3 −255.86 · V 2 + 857.39 · V )
+· 0.5
+(3)
+Turbidity Sensor Scaling: The turbidity sensor provides raw analog values in the range of 0–1023. These are 
+linearly mapped to a percentage scale (0–100%):
+	
+Turbidity (%) = VADC
+1023 · 1
+(4)
+It is important to note that without calibration against standard Formazin solutions, the derived NTU values 
+serve as relative measurements specific to this sensor module’s optical characteristics, rather than absolute 
+laboratory-grade quantifications.
+Dual-mode SD card logging algorithm
+To balance data resolution with storage and power constraints, a dual-mode logging feature was implemented.
+•	 Continuous Mode: A timestamp is acquired from a Real-Time Clock (RTC) module, and the full set of sensor 
+readings is written to a CSV file on the SD card every second. The Continuous SD Card Logging Logic is 
+provided in the Supplementary Material (Algorithm 2).
+•	 Fluctuation-Based Mode: The system maintains the last logged values in memory. A write operation to the 
+SD card is triggered only if the absolute difference between a new reading and its corresponding last-logged 
+value exceeds a predefined threshold (e.g., ∆ pH > 0.5 or ∆ TDS > 100 ppm). These thresholds were empirical­
+Fig. 4.  Web-based dashboard for real-time data visualization -graph view.
+ 
+Scientific Reports |        (2026) 16:11106 
+8
+| https://doi.org/10.1038/s41598-026-37287-3
+www.nature.com/scientificreports/
+
+ly selected to exceed the typical standard deviation of sensor noise observed during calibration, ensuring that 
+only statistically significant environmental changes trigger a storage event. The Fluctuation-Based SD Card 
+Logging logic is provided in the Supplementary Material (Algorithm 3).
+Cloud communication protocol
+The system utilizes the Firebase-ESP-Client library to handle communication with the Google Firebase Realtime 
+Database (Santos, 2025). Upon successful WiFi connection, data is pushed as a new entry in a JSON tree, 
+structured with a timestamp, sensor values, and the ML classification result.
+Real-time pump control logic
+The system implements a closed-loop safety cutoff mechanism. The pump remains active only when all 
+monitored parameters are within user-configurable safe thresholds. If any sensor reading deviates beyond its 
+predefined threshold, the ESP32 immediately sends a LOW signal to the relay module, deactivating the pump to 
+prevent the distribution of potentially unsafe water (Santos, 2024). To prevent rapid on-off cycling (chattering), 
+a hysteresis band is implemented. The pump will only be reactivated once all sensor readings have returned to a 
+stable state well within the safe range (illustrated in Fig. 6).
+System implementation and experimental setup
+Prototype assembly and hardware
+The prototype was assembled on a perforated board to ensure stability. The fully assembled hardware, shown in 
+Fig. 7, integrates all core sensing, processing, and communication modules into a compact unit.
+Sensor Configuration and Hardware Adaptation: A significant implementation challenge arose during the 
+integration of the CONRAD 2,734,647 turbidity sensor, which initially produced random, floating analog values. 
+A hardware-level investigation revealed an undocumented dual-mode (analog/digital) feature controlled by 
+three minuscule, unconfigured solder pads on the module’s PCB. The issue was resolved by creating a manual 
+Fig. 5.  System flowchart.
+ 
+Scientific Reports |        (2026) 16:11106 
+9
+| https://doi.org/10.1038/s41598-026-37287-3
+www.nature.com/scientificreports/
+
+solder bridge to permanently select the analog output mode, a critical step not mentioned in the standard 
+datasheet but necessary for reliable interfacing with the ESP32’s ADC.
+Sensor calibration and performance validation
+To ensure accuracy, each sensor underwent a rigorous calibration process. The methods are detailed in Table 3.
+Cloud backend and user application interface
+The cloud backend was implemented using the Google Firebase Real-time Database (Santos, 2025). Security 
+rules were configured to allow public reads but restrict writes to authenticated requests. For the user interface, a 
+mobile application was developed using the Blynk IoT platform, configured with a dashboard of virtual widgets 
+linked to the data streams from the ESP32.
+Fig. 7.  The fully assembled hardware prototype. Key components: (1) MicroSD Card Module, (2) ESP-32, (3) 
+Turbidity Sensor Module, (4) MAX6675 Module, (5) 20 × 4 I2C LCD, (6) Push Buttons, (7) pH Sensor Module, 
+(8) TDS Sensor Module, (9) Turbidity Sensor Probe, (10) Temperature Sensor Probe, (11) pH Sensor Probe, 
+(12) TDS Sensor Probe, (13) Water Sample, and (14) pump control circuit with ESP8266-Relay and LiPo 
+battery.
+ 
+Fig. 6.  TDS variation over time during a typical operational cycle. Once the TDS value exceeds the safe limit, 
+the pump is deactivated.
+ 
+Scientific Reports |        (2026) 16:11106 
+10
+| https://doi.org/10.1038/s41598-026-37287-3
+www.nature.com/scientificreports/
+
+Results and discussion
+System performance and data analysis
+To quantify the metrological performance of the prototype, a rigorous calibration analysis was conducted. The 
+system’s sensors were validated against commercial reference instruments (e.g., standard pen-type pH meter, 
+calibrated TDS tester) using standard buffer solutions and control samples. Table 4 presents the comparative 
+results, explicitly detailing the Mean Absolute Error (MAE) and Standard Deviation for each parameter. The low 
+variance observed pH < 0.03$) confirms the high repeatability of the analog signal chain, while the absolute error 
+margins remain well within acceptable limits for domestic water quality monitoring.
+To specifically evaluate long-term stability and characterize sensor drift, the prototype was run continuously 
+for 24 h while monitoring a salt-water samples at ambient room temperature (~ 25 °C). The resulting time-series 
+data is presented in Fig. 9. The graph shows high stability for the temperature and pH sensor readings, while 
+a slight, predictable drift is observable in the TDS and turbidity readings over the extended period. Statistical 
+analysis of the 24-hour dataset reveals an average drift rate of approximately 0.8 ppm/hour for TDS and 0.5% 
+per hour for turbidity. This quantitative baseline aligns with known stability challenges in low-cost sensors due 
+to factors such as biofouling and polarization (YSI, 2015; Lambrou et al.42, reinforcing the need for periodic 
+recalibration in long-term deployments.
+The data from this 24-hour test also validated the dual-mode logging feature’s efficiency. Continuous logging 
+produced 86,400 write operations, whereas the fluctuation-based mode recorded only 1,520 times, a 98.2% 
+reduction in SD card write activity (Table 5).
+Validation methodology and metrics
+To rigorously assess the system’s effectiveness, a three-tiered validation framework was employed:
+•	 Tier 1: Sensor Accuracy and Repeatability: Calibrated sensors were validated against commercial reference 
+instruments (e.g., standard pen-type pH meter and TDS tester). Accuracy was quantified using the Mean 
+Absolute Error (MAE), calculated over 50 repeated measurements in standard buffer solutions. The system 
+achieved an MAE of ±0.12 pH and ±15 ppm (TDS). These error margins are consistent with similar low-cost 
+IoT implementations reviewed in the literature4,34. Repeatability was assessed by calculating the standard 
+deviation of the 100-sample burst read for each data point; the low variance (pH < 0.02) confirms high short-
+term precision despite the use of low-cost hardware.
+•	 Tier 2: Model Performance Metrics: The TinyML classifier was evaluated using Stratified 5-Fold Cross-Val­
+idation to ensure statistical robustness. Beyond the average overall accuracy (99.28%), the model achieved 
+a mean Precision of 0.99 and Recall of 0.99 for the critical ‘Chemical’ class, minimizing false negatives for 
+dangerous contamination events (derived from Table 6; Figure 9).
+Logging mode
+Total writes
+Reduction (%)
+Continuous (1 Hz)
+86,400
+0
+Fluctuation-Based
+1,520
+98.2
+Table 5.  SD card writes: continuous vs. fluctuation logging modes (24 h Test).
+ 
+Parameter
+Reference value (Commercial Meter)
+Prototype value (Mean ± σ)
+Absolute error
+Accuracy (%)
+pH (Buffer 1)
+4.01
+4.05 ± 0.02
+0.04
+99.00%
+pH (Buffer 2)
+7.00
+6.98 ± 0.03
+0.02
+99.71%
+TDS (Salt Sol.)
+500 ppm
+512 ± 8.5 ppm
+12 ppm
+97.60%
+Turbidity
+0 NTU (Distilled)
+0.5 ± 0.2% (Ref)
+-
+-
+Temp
+25.0 °C
+25.2 ± 0.1 °C
+0.2 °C
+99.20%
+Table 4.  Sensor calibration and accuracy analysis.
+ 
+Parameter
+Sensor Model/Type
+Measurement Range
+Accuracy
+Interfacing Voltage
+Calibration Method
+pH
+Elecrow Crowtail/Glass Electrode
+0–14 pH
+± 0.1 pH
+3.3 V (Analog, Scaled)
+Two-point calibration with pH 4.0 and 7.0 buffer solutions.
+TDS
+Seeed Studio Grove TDS Sensor
+0–1000 ppm
+± 10% F.S.
+3.3 V (Analog, Scaled)
+Single-point calibration against a commercial TDS meter 
+using a standard solution.
+Temperature
+Thermocouple/Type-K
+−55◦C to + 125◦C
+± 0.5◦C
+3.3 V (Digital, SPI)
+Factory calibrated validated against a reference thermometer.
+Turbidity
+CONRAD 2,734,647 (Modified)
+0–3000 NTU (Relative)
+N/A 
+(Relative)
+3.3 V (Analog)
+Two-point calibration using distilled water (0 NTU) and a 
+high turbidity standard.
+Table 3.  Sensor specifications, calibration methods, and interfacing voltages.
+ 
+Scientific Reports |        (2026) 16:11106 
+11
+| https://doi.org/10.1038/s41598-026-37287-3
+www.nature.com/scientificreports/
+
+•	 Tier 3: End-to-End Reliability: System reliability was assessed during a continuous 24-hour deployment. The 
+system maintained 100% uptime with no observed resets or data gaps in the Firebase logs, demonstrating 
+stability for long-term field operation.
+Classification model performance
+The custom-trained TFLM model was rigorously evaluated to assess its learning behavior, classification accuracy, 
+and overall effectiveness. While temperature and pH remained stable (variance < 1%), the low-cost TDS and 
+turbidity sensors exhibited a noticeable drift of approximately 5–8% over the 24-hour period. This confirms the 
+necessity for frequent recalibration or software-based auto-zeroing in long-term low-cost deployments shown 
+in Fig. 8.
+Model training and diagnostics
+The model was trained for 50 epochs, and its learning progress is detailed in Fig. 9. The accuracy and loss curves 
+for both the training and validation set converge smoothly, indicating effective learning without significant 
+overfitting.
+Table 6 presents the performance metrics obtained from the Stratified 5-Fold Cross-Validation. The model 
+demonstrated high stability across all folds, with a mean classification accuracy of 99.28% and a standard 
+deviation of ± 0.14%. The consistency between Precision (0.9929) and Recall (0.9928) indicates that the model 
+is unbiased and equally effective at detecting all water quality classes (Normal, Runoff, Chemical), verifying its 
+robustness for deployment.
+To further diagnose the model’s behavior, a learning curve was generated (Fig. 10). The graph illustrates that 
+the cross-validation score consistently improves as the number of training examples increases and converges 
+with the training score, confirming that the model benefits from the provided data and is not suffering from 
+high bias.
+Final performance on the test dataset
+After training, the model’s final performance was evaluated on the unseen test dataset, achieving an overall 
+accuracy of 99.28%. A detailed breakdown is provided by the confusion matrix in Fig. 11.
+The matrix reveals a high degree of accuracy across all classes, with a small number of realistic misclassifications 
+occurring primarily between the ’Normal’ and ’Runoff’ classes.
+Fig. 8.  Sensor stability over a 24-hour period. The graph demonstrates high stability in TDS and Temperature, 
+with minor drift in pH and Turbidity.
+ 
+Fold Iteration
+Accuracy (%)
+Loss
+Precision
+Recall
+Fold 1
+99.08
+0.0236
+0.9909
+0.9908
+Fold 2
+99.25
+0.0145
+0.9925
+0.9925
+Fold 3
+99.33
+0.0155
+0.9933
+0.9933
+Fold 4
+99.50
+0.0153
+0.9950
+0.9950
+Fold 5
+99.25
+0.0173
+0.9925
+0.9925
+Average
+99.28 ± 0.14
+0.0172 ± 0.003
+0.9929
+0.9928
+Table 6.  Stratified 5-Fold Cross-Validation performance Metrics.
+ 
+Scientific Reports |        (2026) 16:11106 
+12
+| https://doi.org/10.1038/s41598-026-37287-3
+www.nature.com/scientificreports/
+
+The classifier’s performance is further detailed by the Receiver Operating Characteristic (ROC) curves in 
+Fig. 12. The Area Under the Curve (AUC) score was excellent, achieving a value of 1.00 for all three categories, 
+indicating a highly robust classifier.
+While the model achieves 99.28% accuracy, this performance is specific to the empirical dataset collected 
+using this prototype. Broader generalization to detecting other environmental pollutants (e.g., heavy metals or 
+agricultural runoff) would require retraining the model on a more diverse dataset.
+Comparative performance analysis
+To contextualize the performance of our on-device classifier, we compared its validation accuracy against results 
+reported in recent literature. As illustrated in Fig. 13, our TinyML model achieves an accuracy of 99.28%, which 
+is highly competitive with other on-device and cloud-based models in similar tasks. This result is significant, 
+demonstrating that a highly optimized, resource-efficient model can achieve state-of-the-art accuracy on a low-
+cost microcontroller.
+  
+Note on Metric Comparability: Fig. 13 presents a comparative analysis of the proposed system against 
+recent studies in IoT water monitoring. While the proposed system achieves a classification accuracy of 99.28%, 
+it is critical to interpret this metric within the context of the dataset used. Our model was validated on a 
+controlled, specific dataset with simulated impurity profiles (bleach, rainwater proxy). In contrast, studies such 
+as (Lookingbill et al., 2018) or43 may operate on complex, real-world environmental data containing higher 
+degrees of stochastic noise. Therefore, the reported accuracy should be viewed as a benchmark of the prototype’s 
+Fig. 10.  Learning curve for the neural network.
+ 
+Fig. 9.  Representative training and validation learning curves from the 5-Fold Cross-Validation (Fold 5).
+ 
+Scientific Reports |        (2026) 16:11106 
+13
+| https://doi.org/10.1038/s41598-026-37287-3
+www.nature.com/scientificreports/
+
+capability under defined conditions, rather than a direct claim of superiority over systems deployed in real life 
+environments.
+Operational viability analysis
+Hardware cost breakdown
+A key aim was a low-cost solution. The total cost of factors for a single unit is under $80, detailed in Table 7, 
+achieved by using the cost-effective ESP32 and extensively available layman-grade sensors4. This price point 
+makes the system highly accessible to individual users, education, and scalable deployments.
+Power consumption measurements
+In active mode (reading sensors, WiFi transmitting), the system consumed 150–250 mA. By using the ESP32’s 
+deep sleep mode between dimension cycles (e.g., wake, read/transmit for 5 s, sleep for 5 min), the average power 
+consumption drops to the low milliampere range, making off-grid operation on a standard 18,650 Li-ion battery 
+doable for weeks or months (Santos, 2023a).
+Fig. 12.  ROC curves for each class on the test dataset.
+ 
+Fig. 11.  Confusion matrix for a representative validation fold (Fold 5).
+ 
+Scientific Reports |        (2026) 16:11106 
+14
+| https://doi.org/10.1038/s41598-026-37287-3
+www.nature.com/scientificreports/
+
+Considerations for robust field deployment
+•	 Enclosure design and IP ratings: A waterproof enclosure with an Ingress Protection (IP) rating of IP67 is 
+mandatory to protect electronics from moisture and dust.
+•	 Biofouling mitigation: For long-term submerged deployment, biofouling is a major cause of measurement 
+drift. Mitigation strategies for low-cost systems include wrapping probes with copper tape (a natural biocide) 
+or enforcing periodic manual cleaning schedules (YSI, 2015).
+Discussion
+The successful implementation of this system provides a valuable proof-of-concept; however, a discussion of 
+the challenges faced, the working limitations, and the pathway for future work is crucial for contextualizing the 
+results.
+Implementation challenges and resulting limitations
+Several practical challenges were encountered during development, which directly inform the limitations of the 
+current prototype:
+•	 Sensor Fidelity and Calibration: A primary challenge arose from the performance of hobbyist-grade sensors. 
+The generic calibration formulas of the datasheets were inadequate, necessitating an iterative, empirical cali­
+bration process. Furthermore, the 24-hour stability test (Fig. 8) highlighted the practical limitations of these 
+low-cost modules: while temperature and pH readings remained relatively stable, we observed a continuous, 
+predictable drift in the TDS and turbidity values over the extended operating period. This instability confirms 
+that while suitable for prototyping, the hardware requires specific maintenance schedules based on the de­
+ployment environment:
+S.No.
+Component name
+Price
+1.
+ESP32 module
+$ 15.0
+2.
+Elecrow Crowtail pH sensor
+$ 12.0
+3.
+Seeed studio TDS sensor
+$ 15.0
+4.
+MAX6675 + Type-k Thermocouple
+$ 4.0
+5.
+CONRAD 2,734,647 Turbidity Sensor
+$ 6.0
+6.
+20 × 4 LCD module
+$ 7.0
+7.
+MicroSD card module
+$ 3.0
+8.
+ESP8266 relay module
+$ 6.0
+9.
+Push buttons
+< $ 1.0
+10.
+Miscellaneous
+$ 10.0
+Table 7.  Component price breakdown.
+ 
+Fig. 13.  Comparison of classification accuracy between this work and other recent ML-based water quality 
+systems29,30,31.
+ 
+Scientific Reports |        (2026) 16:11106 
+15
+| https://doi.org/10.1038/s41598-026-37287-3
+www.nature.com/scientificreports/
+
+•	 Indoor/Controlled Environments: Based on the observed drift rate of 0.8 ppm/hour, the sensor readings 
+would exceed the calibrated error margin (± 10 F.S.) after approximately 120 h. Therefore, we recommend a 
+weekly recalibration protocol to maintain data integrity in controlled settings.
+•	 Outdoor/Field Environments: In real-world outdoor deployments, performance degradation is accelerated 
+by environmental factors such as temperature fluctuations and biofouling. As noted in standard water quality 
+guidelines (YSI, 2015), biological growth on optical surfaces can significantly skew turbidity readings within 
+48 h. Consequently, outdoor operation of this low-cost prototype would likely require daily cleaning cycles or 
+the integration of mechanical wipers to match the stability observed in the laboratory.
+•	 Hardware Resource Management: We encountered a critical hardware bus contention on the ESP32’s default 
+SPI peripheral between the microSD card and the MAX6675 temperature sensor. The issue, which caused a 
+total failure of the temperature readings, was resolved by utilizing the ESP32’s dual SPI architecture. Specifi­
+cally, the microSD card was assigned to the VSPI interface and the MAX6675 to the HSPI interface, effectively 
+isolating the devices to prevent signal contention. This implementation challenge highlights a limitation of 
+module-based prototyping, suggesting that a custom-designed PCB is essential for robust, large-scale deploy­
+ments.
+•	 Dataset Availability and Generalization: The absence of a suitable public dataset required us to curate our 
+own by collecting in-situ data and simulating contamination events using our specific hardware prototype. 
+While the model achieved high accuracy (99.28%) within this defined context, it is important to note that this 
+performance is specific to the sensor characteristics and impurity scenarios tested. Broader generalization to 
+diverse real-world environments or different hardware configurations would necessitate retraining the model 
+on more extensive, multi-condition datasets.
+•	 Generalization limits: The TinyML model was trained on a custom dataset limited to three specific classes 
+(Normal, Rainwater, Bleach-simulated Chemical). While effective as a proof-of-concept, real-world deploy­
+ment would require retraining the model on a broader dataset including heavy metals, agricultural pesticides, 
+and biological pathogens to ensure comprehensive safety.
+Future enhancements
+Based on these findings, we propose the following enhancements:
+•	 Transition to industrial-grade sensors: The most critical upgrade is to replace current sensors with industri­
+al-grade instruments for parameters such as dissolved oxygen (DO), salinity, and oxidation-reduction poten­
+tial (ORP) to resolve the limitation of sensor drift.
+•	 Advanced edge and cloud AI models: The richer data from upgraded sensors would enable more sophisticat­
+ed ML models. At the edge, this could involve upgrading to a Raspberry Pi to handle more complex models 
+capable of classifying a wider range of pollutants (e.g., algae blooms).
+•	 Improved human-machine interface (HMI): An upgrade to a Raspberry Pi-based system would also allow for 
+the integration of a graphical touch display, creating a more intuitive on-site dashboard.
+Real-world deployment challenges
+Deploying low-cost IoT systems in uncontrolled environments introduces significant constraints that differentiate 
+laboratory prototypes from field-ready units.
+•	 Impact of Sensor Drift on ML Inference: A critical finding from the stability test (Fig. 8) is the potential for 
+‘Concept Drift’ caused by hardware degradation. With an observed TDS drift of ~ 0.8 ppm/hour, the input 
+feature vector for a static water sample would eventually shift enough to cross the neural network’s decision 
+boundaries.
+	– Time-to-Failure Estimation: Given the safety margin of ± 100 ppm between the ‘Normal’ and ‘Runoff’ 
+classes in our training set, we estimate that uncorrected drift would lead to false positive classifications after 
+approximately 120 h (5 days) of operation.
+	– Mitigation Strategies: To enable long-term deployment, the system requires either (a) a weekly manual 
+recalibration using standard buffer solutions, or (b) an algorithmic ‘Baseline Reset’ feature. The latter could 
+be implemented by programming the ESP32 to treat the lowest stable reading during a 24-hour cycle as 
+the new ‘zero point,’ assuming the water source is periodically clean. Implementing this software-based au­
+to-calibration is a priority for future firmware iterations to extend the maintenance-free operating window.
+•	 Power Management Limitations: While the ESP32 offers high performance, its active current consumption 
+ranges from 150–250 mA during Wi-Fi transmission. For off-grid deployments powered by standard Li-ion 
+batteries, continuous operation is impractical. The system successfully utilizes a ‘Deep Sleep’ cycle to miti­
+gate this, reducing average power consumption to the low milliampere range. However, this imposes a strict 
+trade-off between temporal data resolution and system autonomy, limiting the device’s ability to capture rapid 
+transient pollution events in power-constrained scenarios.
+•	 Environmental Constraints and Biofouling: Long-term submersion exposes sensors to biological activity. The 
+slight drift observed in the turbidity and TDS readings during the 24-hour stability test (Fig. 8) is a precursor 
+to biofouling, where microbial films accumulate on sensor surfaces. In a permanent deployment, this would 
+necessitate frequent manual cleaning or the integration of mechanical wipers. Furthermore, high ambient 
+humidity requires the use of industrial IP67-rated enclosures to prevent oxidation of the microcontroller’s 
+exposed GPIO pins, a factor that significantly increases the unit cost relative to the bare electronics.
+Scientific Reports |        (2026) 16:11106 
+16
+| https://doi.org/10.1038/s41598-026-37287-3
+www.nature.com/scientificreports/
+
+Conclusion
+This paper has successfully detailed the design, implementation, and analysis of an intelligent, low-cost Smart 
+Water Quality Monitoring System. By integrating on-device machine learning (TinyML) with an IoT framework, 
+the system provides an effective solution for real-time monitoring. Experimental validation confirmed the 
+system’s robustness, with the Quantized Neural Network achieving a classification accuracy of 99.28% and an 
+inference latency of approximately 1 ms. rigorous empirical calibration ensured reliable data acquisition, yielding 
+measurement accuracies of ± 0.1 pH and ± 0.5 C. Furthermore, the complete prototype was realized for a total 
+component cost of under $80, making it a highly accessible solution for resource-constrained environments. 
+The multi-platform data access, intelligent fluctuation-based logging, and closed-loop pump control collectively 
+form a scalable platform. This work underscores the transformative potential of accessible Edge AI technology 
+to empower communities with the data needed to safeguard our most precious resource: water.
+Reproducibility
+The complete hardware schematics, custom PCB layout files (Gerber), and the full Arduino IDE source code for 
+the ESP32 firmware are available for public access and reproducibility at: ​h​t​t​p​s​:​/​/​g​i​t​h​u​b​.​c​o​m​/​s​a​u​-​r​a​b​h​-​7​/​E​S​P​-​W​
+a​t​e​r​Q​u​a​l​i​t​y​M​o​n​i​t​o​r​i​n​g.
+Data availability
+The datasets generated and analyzed during the current study are available from the corresponding author on 
+reasonable request.
+Received: 6 October 2025; Accepted: 21 January 2026
+References
+	 1.	 WHO. Guidelines for Drinking-water Quality: Fourth Edition Incorporating the First Addendum (World Health Organization, 
+2017).
+	 2.	 WEF. Standard Methods for the Examination of Water and Wastewater 23rd edn (American Public Health Association, 2017).
+	 3.	 Eaton, A. D., Clesceri, L. S. & Rice, E. W. Standard methods for the examination of water and wastewater. Am. Public. Health 
+Association. 21, 1600–1660 (2005).
+	 4.	 Jan, F., Min-Allah, N. & Düstegör, D. IoT based smart water quality monitoring: recent Techniques, trends and challenges for 
+domestic applications. Water 13 (13), 1729 (2021).
+	 5.	 Mustafa, H. M., Hasan, A. M. & Al-Qurabat, A. K. Applications of IoT and artificial intelligence in water quality monitoring and 
+prediction: a review. In: 2021 6th International Conference on Inventive Computation Technologies (ICICT), 968–975 (2021).
+	 6.	 Atzori, L., Iera, A. & Morabito, G. The internet of things: A survey. Comput. Netw. 54 (15), 2787–2805 (2010).
+	 7.	 Adu-Manu, K. S., Tapparel, C. & Malekian, R. Water quality monitoring using wireless sensor networks: current trends and future 
+research directions. ACM Trans. Sens. Netw. 17 (1), 1–26 (2021).
+	 8.	 Gubbi, J., Buyya, R. & Marusic, S. Internet of things (IoT): A vision, architectural elements, and future directions. Future Gener 
+Comput. Syst. 29 (7), 1645–1660 (2013).
+	 9.	 Stankovic, J. A. Research directions for the internet of things. IEEE Internet Things J. 1 (1), 3–9 (2014).
+	10.	 Don Chua, W. F. D., Lim, C. L., Koh, Y. Y. & Kok, C. L. A novel IoT Photovoltaic-Powered water irrigation control and monitoring 
+system for sustainable City farming. Electronics 13 (4), 676. https://doi.org/10.3390/electronics13040676 (2024).
+	11.	 Farooq, M. S., Riaz, S. & Abid, A. A survey on internet of things (IoT) application for water quality monitoring. IEEE Access. 10, 
+1–25 (2022).
+	12.	 Ray, P. P. Internet of things for smart agriculture: Technologies, practices and future direction. J. Ambient Intell. Humaniz. Comput. 
+8 (1), 39–52 (2017).
+	13.	 Banbury, C. R., Reddi, V. J. & Lam, M. Micronets: Neural network architectures for deploying TinyML applications on commodity 
+microcontrollers. In: Proceedings of the 3rd MLSys Conference, (Austin, 2020).
+	14.	 Zhang, M., Zhang, F. & Lane, N. D. Deep learning on edge: A survey. IEEE Access. 7, 36348–36390 (2019).
+	15.	 Zarebrahimi, S., Shakeri, A. & Ghaffari, A. A low-cost, edge-computing based smart sensor for real-time water quality monitoring. 
+IEEE Internet Things J. 9 (5), 3450–3460 (2022).
+	16.	 David, R., Duke, J. & Jain, A. TensorFlow lite micro: embedded machine learning for TinyML systems. In: Proceedings of the 4th 
+MLSys Conference, San Jose, (CA, 2021).
+	17.	 Rahimi, A., Kanter, D. & Rosing, T. Efficient neural network deployment for microcontrollers. IEEE Embed Syst. Lett. 14 (2), 89–93 
+(2022).
+	18.	 Konde, S. & Deosarkar, S. B. IOT based water quality monitoring system. In: International Conference on Communication and 
+Information Processing (ICCIP-2020) (2020).
+	19.	 US EPA. Parameters of Water Quality: Interpretation and Standards (Environmental Protection Agency, 2001).
+	20.	 US EPA. Secondary Drinking Water Standards: Guidance for Nuisance Chemicals (Environmental Protection Agency, 2022).
+	21.	 US EPA. CADDIS Volume 2: pH Technical Guidance (Environmental Protection Agency, 2023).
+	22.	 Vijayakumar, N. & Ramya, R. The real time monitoring of water quality in IoT environment. In: 2015 International Conference on 
+Innovations in Information, Embedded and Communication Systems (ICIIECS), 1–5 (2015).
+	23.	 YSI Incorporated. The Probe: 6-Series Multiparameter Water Quality Sondes User Manual (YSI Inc., 2015).
+	24.	 Zhang, H. Turbidity sensor calibration and error analysis. Meas. Sci. Technol. 31 (4), 045102 (2020).
+	25.	 AlMetwally, S. A. H., Hassan, M. K. & Mourad, M. H. Real time internet of things (IoT) based water quality management system. 
+Procedia CIRP. 91, 478–485 (2020).
+	26.	 Geetha, S. & Gouthami, S. Internet of things enabled real time water quality monitoring system. Smart Water. 2 (1), 1–19 (2016).
+	27.	 Singh, S., Kumar, A., Prasad, A. & Bharadwaj, N. IOT based water quality monitoring system. Int. J. Recent. Innov. Trend Technol. 
+4 (3), 28–33 (2018).
+	28.	 Adebisi, M. A., Mahmoud, A. M. & Ovodo, K. A. IoT-based water quality monitoring system with machine learning techniques. J. 
+King Saud Univ. - Comput. Inf. Sci. 34 (10), 8648–8662 (2022).
+	29.	 Li, M. & Wang, J. A Cloud-Native deep learning approach for Real-Time water pollutant classification using IoT sensors. IEEE 
+Internet Things J. 11 (3), 45–56 (2024).
+	30.	 Al-Ghobari, F., Al-Ammar, M. & Khan, S. Potability assessment of drinking water using an IoT framework with random forest 
+classifier. J. Water Health. 21 (4), 112–125 (2023).
+Scientific Reports |        (2026) 16:11106 
+17
+| https://doi.org/10.1038/s41598-026-37287-3
+www.nature.com/scientificreports/
+
+	31.	 Patel, A. & Shah, R. Embedded vision for water quality analysis: A TinyML approach for impurity classification on an ESP32. 
+Sensors 23 (9), 4321 (2023).
+	32.	 Chowdury, M. S. U., Emran, T. B. & Ghosh, S. IoT based Real-time river water quality monitoring system. Procedia Comput. Sci. 
+155, 161–168 (2019).
+	33.	 Rahman, M. M., Islam, M. S. & Islam, M. T. Internet of things (IoT) based water quality monitoring system. Int. J. Multidiscip Curr. 
+Educ. Res. 2 (4), 168–180 (2020).
+	34.	 Pasika, S. & Gandla, S. T. Smart water quality monitoring system with cost-effective using IoT. Heliyon 6 (7), e04096 (2020).
+	35.	 Turjman, F. A. & Lemay, M. Intelligence and security in smart water systems. IEEE Syst. J. 14 (4), 4969–4979 (2020).
+	36.	 Lakshmikantha, V., Hiriyannaiah, A. & Purohit, A. IoT based smart water quality monitoring system. Glob Transit. Proc. 2 (2), 
+181–186 (2021).
+	37.	 Mohan, S. K. & Sobana, S. R. M. IoT and WSN based water quality monitoring system. In: 2019 Third International Conference on 
+Electronics Communication and Aerospace Technology (ICECA), 205–210 (2019).
+	38.	 Espressif Systems. ESP32 Series Datasheet: 2.4 GHz Wi-Fi + Bluetooth/Bluetooth LE SoC, Ver 3.7 (Espressif Systems, 2023).
+	39.	 DFRobot. Gravity: Analog TDS Sensor / Meter for Arduino Datasheet (DFRobot, 2020).
+	40.	 Maxim & Integrated DS18B20 Programmable Resolution 1-Wire Digital Thermometer Datasheet (Maxim Integrated, 2019).
+	41.	 Warden, P. & Situnayake, D. TinyML: Machine Learning with TensorFlow Lite on Arduino and Ultra-Low-Power Microcontrollers 
+(O’Reilly Media, 2019).
+	42.	 Lambrou, T. P., Anastasiou, C. C., Panayiotou, C. G. & Polycarpou, M. M. A low-cost sensor network for real-time monitoring and 
+contamination detection in drinking water distribution systems. IEEE Sens. J. 14 (8), 2765–2772 (2014).
+	43.	 Saha, S. S., Sandha, S. S. & Srivastava, M. B. IoT-based machine learning approach for water quality monitoring. In: IEEE 
+International Conference on Advances in Computing, Communications and Informatics (ICACCI) (2021).
+Author contributions
+All authors contributed to the study of conception and design. Material preparation, data collection, and anal­
+ysis were performed by Saurabh Sharma, Devansh Mishra, Ayush Yadav, and Bibek Gami. The first draft of 
+the manuscript was written by Saurabh Sharma and Devansh Mishra, and all authors commented on previous 
+versions of the manuscript. All authors read and approved the final manuscript. Supervision was provided by 
+Dr. Madhan E S.
+Funding
+Open access funding provided by Vellore Institute of Technology.
+Declarations
+Competing interests
+The authors declare no competing interests.
+Additional information
+Supplementary Information The online version contains supplementary material available at ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​
+0​.​1​0​3​8​/​s​4​1​5​9​8​-​0​2​6​-​3​7​2​8​7​-​3​.​
+Correspondence and requests for materials should be addressed to E.S.M.
+Reprints and permissions information is available at www.nature.com/reprints.
+Publisher’s note  Springer Nature remains neutral with regard to jurisdictional claims in published maps and 
+institutional affiliations.
+Open Access  This article is licensed under a Creative Commons Attribution-NonCommercial-NoDerivatives 
+4.0 International License, which permits any non-commercial use, sharing, distribution and reproduction in 
+any medium or format, as long as you give appropriate credit to the original author(s) and the source, provide 
+a link to the Creative Commons licence, and indicate if you modified the licensed material. You do not have 
+permission under this licence to share adapted material derived from this article or parts of it. The images or 
+other third party material in this article are included in the article’s Creative Commons licence, unless indicated 
+otherwise in a credit line to the material. If material is not included in the article’s Creative Commons licence 
+and your intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to 
+obtain permission directly from the copyright holder. To view a copy of this licence, visit ​h​t​t​p​:​/​/​c​r​e​a​t​i​v​e​c​o​m​m​o​
+n​s​.​o​r​g​/​l​i​c​e​n​s​e​s​/​b​y​-​n​c​-​n​d​/​4​.​0​/​.​
+© The Author(s) 2026 
+Scientific Reports |        (2026) 16:11106 
+18
+| https://doi.org/10.1038/s41598-026-37287-3
+www.nature.com/scientificreports/

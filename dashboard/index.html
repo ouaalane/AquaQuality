@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>AQua Quality</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3c3.5 4.3 6 7.6 6 10.7A6 6 0 0 1 6 13.7C6 10.6 8.5 7.3 12 3Z' fill='%230e7c86'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="stylesheet" href="styles.css?v=20261205b">
   <script src="config.js"></script>
   <script src="vendor/mqtt.min.js" defer></script>
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=20261205b"></script>
 </head>
 <body>
   <!-- Icon sprite: one consistent 24px stroke set -->
@@ -44,70 +44,53 @@
 
   <div id="demo-banner" class="demo-banner" hidden role="status">DEMO – synthetic data. Nothing on this page comes from the device.</div>
 
+  <!-- Two-tier header: navy identity bar (brand, device, connection) + white section tabs -->
   <header class="topbar">
-    <div class="brand">
-      <svg class="ic brand-ic" aria-hidden="true"><use href="#i-drop"/></svg>
-      <div>
-        <h1>AQua Quality</h1>
-        <div class="sub" id="device-label">—</div>
+    <div class="topbar-bar">
+      <div class="brand">
+        <span class="brand-logo"><img src="img/logo-mark.png" width="34" height="34" alt=""></span>
+        <div><div class="brand-name">AQua <span>Quality</span></div><div class="brand-dev" id="device-label">—</div></div>
+      </div>
+      <!-- Connection status: a small label over each value (device first, then the data feed) -->
+      <div class="conn" id="conn">
+        <div class="conn-item"><small>Device</small><span class="pill" id="pill-device"><span>—</span></span></div>
+        <div class="conn-item"><small>Data</small><button type="button" class="pill" id="pill-live"><span>—</span></button></div>
+        <span class="pill-sim" id="pill-sim" hidden>Simulated</span>
       </div>
     </div>
-    <div class="conn" id="conn">
-      <button type="button" class="pill" id="pill-live"><svg class="ic" aria-hidden="true"><use href="#i-signal"/></svg><span>Live link</span></button>
-      <span class="pill" id="pill-device"><svg class="ic" aria-hidden="true"><use href="#i-chip"/></svg><span>Device</span></span>
-      <span class="pill pill-sim" id="pill-sim" hidden>SIMULATED</span>
-    </div>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#overview">Overview</a><a href="#measurements">Measurements</a><a href="#forecast-section">Forecast</a><a href="#history">History</a><a href="#settings">Settings</a>
+    </nav>
   </header>
 
   <main class="wrap">
     <div id="global-msg" class="notice" hidden role="alert"></div>
     <div id="reset-banner" class="notice" hidden role="status"></div>
 
-    <section class="card urgent" id="urgent" aria-live="polite">
-      <div class="skeleton">Loading…</div>
-    </section>
-
-    <section class="card" aria-labelledby="env-h">
-      <div class="card-h">
-        <h2 id="env-h">Monitoring environment</h2>
-        <span class="muted small" id="env-note"></span>
-      </div>
-      <div class="env-grid" id="env-grid"><div class="skeleton">Loading profiles…</div></div>
-      <p class="muted small" id="env-detail"></p>
-    </section>
-
-    <div class="grid-2">
-      <section class="card" aria-labelledby="as-h">
-        <div class="card-h"><h2 id="as-h">Current assessment</h2><span class="muted small" id="as-time"></span></div>
-        <div id="assessment"><div class="skeleton">Loading…</div></div>
-      </section>
-      <section class="card" aria-labelledby="al-h">
-        <div class="card-h"><h2 id="al-h">Physical alarm</h2><span class="muted small">LED &amp; buzzer on device</span></div>
-        <div id="alarm"><div class="skeleton">Loading…</div></div>
-      </section>
+    <div class="page-h">
+      <h1>Water quality</h1>
     </div>
 
-    <section class="card" aria-labelledby="ms-h">
-      <div class="card-h"><h2 id="ms-h">Latest measurements</h2><span class="muted small" id="ms-time"></span></div>
-      <div class="tiles" id="tiles"><div class="skeleton">Loading…</div></div>
+    <!-- 1. What matters now: verdict, quality index and alarm side by side -->
+    <section class="status anchor" id="overview" aria-label="Water status">
+      <div class="card urgent" id="urgent" aria-live="polite"><div class="skeleton">Loading…</div></div>
+      <div class="card stat" id="assessment"><div class="skeleton">Loading…</div></div>
+      <div class="card stat" id="alarm"><div class="skeleton">Loading…</div></div>
     </section>
 
-    <div class="grid-2">
-      <section class="card" aria-labelledby="dg-h">
-        <div class="card-h"><h2 id="dg-h">Diagnosis</h2></div>
-        <div id="diagnosis"><div class="skeleton">Loading…</div></div>
-        <details class="rules" id="rules-wrap" hidden>
-          <summary>Fuzzy rule activation</summary>
-          <div id="rules"></div>
-        </details>
-      </section>
-      <section class="card" aria-labelledby="fc-h">
-        <div class="card-h"><h2 id="fc-h">Forecast <span class="tag">experimental</span></h2><span class="muted small" id="fc-time"></span></div>
-        <div id="forecast"><div class="skeleton">Loading…</div></div>
-      </section>
-    </div>
+    <!-- 2. One card per sensor, each with a dial against the profile limits -->
+    <section class="anchor" id="measurements" aria-labelledby="ms-h">
+      <div class="section-h"><h2 id="ms-h">Measurements</h2><span class="small" id="ms-time"></span></div>
+      <div class="tiles" id="tiles"><div class="card skeleton">Loading…</div></div>
+    </section>
 
-    <section class="card" aria-labelledby="hs-h">
+    <!-- 3. Looking ahead and back -->
+    <section class="card anchor" id="forecast-section" aria-labelledby="fc-h">
+      <div class="card-h"><h2 id="fc-h">Forecast</h2><span class="muted small" id="fc-time"></span></div>
+      <div id="forecast"><div class="skeleton">Loading…</div></div>
+    </section>
+
+    <section class="card anchor" id="history" aria-labelledby="hs-h">
       <div class="card-h">
         <h2 id="hs-h">History</h2>
         <div class="seg" role="tablist" aria-label="History range" id="range">
@@ -121,6 +104,18 @@
       <div class="charts" id="charts"></div>
     </section>
 
+    <!-- 4. Settings and maintenance (rarely used) -->
+    <h2 class="zone-h anchor" id="settings">Settings and maintenance</h2>
+
+    <section class="card" aria-labelledby="env-h">
+      <div class="card-h">
+        <h2 id="env-h">Monitoring environment</h2>
+        <span class="muted small" id="env-note"></span>
+      </div>
+      <div class="env-grid" id="env-grid"><div class="skeleton">Loading profiles…</div></div>
+      <p class="muted small" id="env-detail"></p>
+    </section>
+
     <div class="grid-2">
       <section class="card" aria-labelledby="dv-h">
         <div class="card-h"><h2 id="dv-h">Device &amp; storage</h2></div>
@@ -128,27 +123,27 @@
       </section>
       <section class="card danger-zone" aria-labelledby="rs-h">
         <div class="card-h"><h2 id="rs-h">Water replacement</h2></div>
-        <p class="small">Use only after the water has actually been replaced. This starts a new monitoring generation from empty history. Device settings, profile selection and firmware are kept.</p>
+        <p class="small">Use this after you replace the water. It deletes all stored readings and the forecast, so monitoring starts again from an empty history. Device settings and the environment are kept.</p>
         <button type="button" class="btn btn-danger" id="btn-reset"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Water replaced…</button>
         <div id="reset-state" class="small" aria-live="polite"></div>
       </section>
     </div>
 
     <footer class="foot small muted">
-      Assessments are physicochemical indicators from a prototype with configurable, provisional thresholds. They do not certify water as potable, pathogen-free or safe.
-      Methodology reference: Samanta et al. (2026), J. Electr. Syst. Inf. Technol. 13:87.
+      Prototype with provisional limits. Results are physicochemical indicators only: they do not certify water as potable or safe, and the system does not prescribe dosing or water changes.
+      Method: Samanta et al. (2026), J. Electr. Syst. Inf. Technol. 13:87.
     </footer>
   </main>
 
   <dialog id="dlg-reset" aria-labelledby="dlg-reset-h">
     <form method="dialog">
       <h2 id="dlg-reset-h"><svg class="ic ic-danger" aria-hidden="true"><use href="#i-alert"/></svg>Confirm water replacement</h2>
-      <p><strong>All previous measurements, summaries, predictions and alerts — including unsynchronized records — will be permanently removed from the ESP32 SD archive and MongoDB.</strong></p>
-      <p class="small">Forecasting restarts without history and must earn its horizons again. Device configuration (environment, sensor settings, network) is kept. This cannot be undone.</p>
+      <p><strong>All previous readings and forecasts will be permanently deleted from the server, and from the device SD card when it receives the command.</strong></p>
+      <p class="small">Forecasting restarts without history (at least 3 days are needed). Device configuration (environment, sensor settings, network) is kept. This cannot be undone.</p>
       <label class="check"><input type="checkbox" id="reset-ack" required> I understand that this deletes all previous monitoring history.</label>
       <div class="dlg-actions">
         <button value="cancel" class="btn" type="submit" formnovalidate autofocus>Cancel</button>
-        <button value="confirm" class="btn btn-danger" type="submit" id="reset-confirm" disabled>Delete history and start new session</button>
+        <button value="confirm" class="btn btn-danger" type="submit" id="reset-confirm" disabled>Delete history</button>
       </div>
     </form>
   </dialog>
@@ -157,7 +152,7 @@
     <form method="dialog">
       <h2 id="dlg-config-h">Change monitoring environment</h2>
       <p id="dlg-config-text"></p>
-      <p class="small muted">The device starts a new session for the new environment. Earlier sessions stay in history but are not mixed with the new one; forecasting restarts. The change is shown as applied only after the device confirms it.</p>
+      <p class="small muted">The current forecast is discarded and the device forecasts with the models of the new environment. The change is shown as applied only after the device confirms it in its status.</p>
       <div class="dlg-actions">
         <button value="cancel" class="btn" type="submit" autofocus>Cancel</button>
         <button value="confirm" class="btn btn-primary" type="submit">Request change</button>
@@ -165,22 +160,10 @@
     </form>
   </dialog>
 
-  <dialog id="dlg-token" aria-labelledby="dlg-token-h">
-    <form method="dialog">
-      <h2 id="dlg-token-h">Operator token required</h2>
-      <p class="small">Configuration and reset requests require the operator admin token. It is kept only for this browser tab.</p>
-      <label class="field">Admin token<input type="password" id="token-input" autocomplete="off" required></label>
-      <div class="dlg-actions">
-        <button value="cancel" class="btn" type="submit" formnovalidate>Cancel</button>
-        <button value="ok" class="btn btn-primary" type="submit">Continue</button>
-      </div>
-    </form>
-  </dialog>
-
   <dialog id="dlg-mqtt" aria-labelledby="dlg-mqtt-h">
     <form method="dialog">
       <h2 id="dlg-mqtt-h">Live connection</h2>
-      <p class="small">Enter the read-only dashboard broker password. It only allows reading live state and is stored in this browser.</p>
+      <p class="small">Enter the read-only dashboard broker password. It only allows reading the device messages and is stored in this browser.</p>
       <label class="field">Password<input type="password" id="mqtt-input" autocomplete="current-password" required></label>
       <div class="dlg-actions">
         <button value="cancel" class="btn" type="submit" formnovalidate>Use REST polling only</button>

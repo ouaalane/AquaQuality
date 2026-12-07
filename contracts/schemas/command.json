@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aqua-quality.local/schemas/command.json",
+  "title": "aqua/<dev>/command (backend -> device, not retained)",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["command", "profileId"],
+      "additionalProperties": false,
+      "properties": {
+        "command": { "const": "set_profile" },
+        "profileId": { "$ref": "common.json#/$defs/profileId" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["command"],
+      "additionalProperties": false,
+      "properties": { "command": { "const": "water_replaced" } }
+    }
+  ]
+}

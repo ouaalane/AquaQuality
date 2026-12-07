@@ -1,0 +1,9 @@
+# Offline training only (development computer). Never installed on the ESP32 or the VPS.
+# Versions used to produce models/ (Python 3.10).
+numpy==2.1.1
+pandas==2.2.3
+scikit-learn==1.5.2
+scipy==1.15.2
+joblib==1.6.0
+openpyxl==3.1.5
+pytest==8.3.2

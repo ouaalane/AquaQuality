@@ -1,0 +1,495 @@
+{
+  "body_start": 7,
+  "entries": [
+    [
+      0,
+      "Introduction générale",
+      1,
+      "part-7",
+      7
+    ],
+    [
+      0,
+      "Chapitre I — Contexte et analyse des besoins",
+      2,
+      "part-8",
+      8
+    ],
+    [
+      1,
+      "1.1. Besoin et périmètre",
+      2,
+      "section-8-0",
+      8
+    ],
+    [
+      1,
+      "1.2. Étude de l’existant",
+      2,
+      "section-8-3",
+      8
+    ],
+    [
+      1,
+      "1.3. Contributions et choix de conception",
+      2,
+      "section-8-7",
+      8
+    ],
+    [
+      1,
+      "1.4. Exigences fonctionnelles et contraintes",
+      3,
+      "section-8-10",
+      9
+    ],
+    [
+      1,
+      "1.5. Démarche de validation",
+      3,
+      "section-8-13",
+      9
+    ],
+    [
+      0,
+      "Chapitre II — Architecture et conception matérielle",
+      4,
+      "part-9",
+      10
+    ],
+    [
+      1,
+      "2.1. Architecture à quatre couches",
+      4,
+      "section-9-0",
+      10
+    ],
+    [
+      1,
+      "2.2. Choix et identification des composants",
+      4,
+      "section-9-4",
+      10
+    ],
+    [
+      1,
+      "2.3. Câblage et adaptation électrique",
+      6,
+      "section-9-9",
+      12
+    ],
+    [
+      1,
+      "2.4. Acquisition et conversions",
+      6,
+      "section-9-14",
+      12
+    ],
+    [
+      1,
+      "2.5. Étalonnage et incertitudes",
+      7,
+      "section-9-20",
+      13
+    ],
+    [
+      0,
+      "Chapitre III — Intelligence embarquée et TinyML",
+      8,
+      "part-10",
+      14
+    ],
+    [
+      1,
+      "3.1. Prétraitement et validité des mesures",
+      8,
+      "section-10-0",
+      14
+    ],
+    [
+      1,
+      "3.2. Fuzzification : fonctions réellement configurées",
+      8,
+      "section-10-4",
+      14
+    ],
+    [
+      1,
+      "3.3. Base de règles et défuzzification",
+      9,
+      "section-10-11",
+      15
+    ],
+    [
+      1,
+      "3.4. Indice, diagnostics et décision finale",
+      9,
+      "section-10-17",
+      15
+    ],
+    [
+      1,
+      "3.5. Exemple complet de diagnostic",
+      9,
+      "section-10-20",
+      15
+    ],
+    [
+      1,
+      "3.6. Profils et seuils de diagnostic",
+      10,
+      "section-10-24",
+      16
+    ],
+    [
+      1,
+      "3.7. Dataset et préparation des séries",
+      11,
+      "section-10-29",
+      17
+    ],
+    [
+      1,
+      "3.8. Variables, apprentissage et validation",
+      12,
+      "section-10-36",
+      18
+    ],
+    [
+      1,
+      "3.9. Export, inférence sur ESP32 et TinyML",
+      13,
+      "section-10-45",
+      19
+    ],
+    [
+      1,
+      "3.10. De la valeur future à l’anomalie prédite",
+      13,
+      "section-10-49",
+      19
+    ],
+    [
+      0,
+      "Chapitre IV — Architecture logicielle et communication",
+      15,
+      "part-11",
+      21
+    ],
+    [
+      1,
+      "4.1. Organisation du micrologiciel",
+      15,
+      "section-11-0",
+      21
+    ],
+    [
+      1,
+      "4.2. Topics, messages et acquittements MQTT",
+      15,
+      "section-11-3",
+      21
+    ],
+    [
+      1,
+      "4.3. Stockage et fonctionnement hors connexion",
+      16,
+      "section-11-10",
+      22
+    ],
+    [
+      1,
+      "4.4. Backend, base de données et commandes",
+      17,
+      "section-11-18",
+      23
+    ],
+    [
+      1,
+      "4.5. Sécurité : état réel et cible",
+      18,
+      "section-11-22",
+      24
+    ],
+    [
+      0,
+      "Chapitre V — Réalisation et interface utilisateur",
+      19,
+      "part-12",
+      25
+    ],
+    [
+      1,
+      "5.1. Prototype physique",
+      19,
+      "section-12-0",
+      25
+    ],
+    [
+      1,
+      "5.2. Surveillance et priorité des informations",
+      19,
+      "section-12-5",
+      25
+    ],
+    [
+      1,
+      "5.3. Historique et prévisions",
+      20,
+      "section-12-9",
+      26
+    ],
+    [
+      1,
+      "5.4. Paramètres et maintenance",
+      21,
+      "section-12-14",
+      27
+    ],
+    [
+      0,
+      "Chapitre VI — Tests, résultats et discussion",
+      22,
+      "part-13",
+      28
+    ],
+    [
+      1,
+      "6.1. Protocole et niveaux de preuve",
+      22,
+      "section-13-0",
+      28
+    ],
+    [
+      1,
+      "6.2. Vérifications logicielles enregistrées",
+      22,
+      "section-13-4",
+      28
+    ],
+    [
+      1,
+      "6.3. Résultats matériels quantitatifs",
+      23,
+      "section-13-7",
+      29
+    ],
+    [
+      1,
+      "6.4. Évaluation des modèles prédictifs",
+      23,
+      "section-13-12",
+      29
+    ],
+    [
+      1,
+      "6.5. Discussion et incohérences résolues",
+      25,
+      "section-13-19",
+      31
+    ],
+    [
+      0,
+      "Conclusion générale et perspectives",
+      26,
+      "part-14",
+      32
+    ]
+  ],
+  "figures": [
+    [
+      "Figure 1 — Architecture fonctionnelle à quatre couches, à partir du SVG fourni.",
+      4,
+      "fig-9-2",
+      10
+    ],
+    [
+      "Figure 2 — Illustrations fournies des composants du système.",
+      5,
+      "plate-9-7",
+      11
+    ],
+    [
+      "Figure 3 — Schéma de raccordement : signaux, bus et protections à vérifier.",
+      6,
+      "fig-9-11",
+      12
+    ],
+    [
+      "Figure 4 — Fonctions du pH réellement configurées : profil eau douce naturelle.",
+      8,
+      "fig-10-6",
+      14
+    ],
+    [
+      "Figure 5 — Principe de la régression Random Forest ; trois arbres illustratifs.",
+      12,
+      "fig-10-39",
+      18
+    ],
+    [
+      "Figure 6 — Construction d’un avertissement prédictif sur l’ESP32.",
+      14,
+      "fig-10-52",
+      20
+    ],
+    [
+      "Figure 7 — Séquence de télémétrie et niveaux de confirmation.",
+      16,
+      "fig-11-8",
+      22
+    ],
+    [
+      "Figure 8 — Principe de reprise réseau ; les limites de confirmation sont détaillées dans le texte.",
+      16,
+      "fig-11-12",
+      22
+    ],
+    [
+      "Figure 9 — Prototype photographié le 5 décembre 2026 : sondes, interfaces et afficheur.",
+      19,
+      "fig-12-2",
+      25
+    ],
+    [
+      "Figure 10 — Surveillance : état global en haut, puis valeurs et unités par paramètre.",
+      20,
+      "fig-12-7",
+      26
+    ],
+    [
+      "Figure 11 — Historique : une courbe par grandeur pour examiner les variations.",
+      20,
+      "fig-12-10",
+      26
+    ],
+    [
+      "Figure 12 — Prévision : état du modèle à gauche, valeurs futures dans les graphiques.",
+      21,
+      "fig-12-12",
+      27
+    ],
+    [
+      "Figure 13 — Paramètres : choix du profil, état du stockage et remplacement de l’eau.",
+      21,
+      "fig-12-15",
+      27
+    ],
+    [
+      "Figure 14 — Erreur TDS sur le test externe selon l’horizon.",
+      24,
+      "fig-13-15",
+      30
+    ]
+  ],
+  "tables": [
+    [
+      "Tableau 1 — Comparaison conceptuelle des approches de surveillance.",
+      2,
+      "tab-8-5",
+      8
+    ],
+    [
+      "Tableau 2 — Exigences retenues et état de vérification.",
+      3,
+      "tab-8-11",
+      9
+    ],
+    [
+      "Tableau 3 — Nomenclature matérielle et caractéristiques utiles.",
+      5,
+      "tab-9-6",
+      11
+    ],
+    [
+      "Tableau 4 — Procédure d’étalonnage et état des preuves.",
+      7,
+      "tab-9-21",
+      13
+    ],
+    [
+      "Tableau 5 — Politique de conséquence des 81 règles implémentées.",
+      9,
+      "tab-10-13",
+      15
+    ],
+    [
+      "Tableau 6 — De la lecture observée à la décision, profil eau douce.",
+      10,
+      "tab-10-22",
+      16
+    ],
+    [
+      "Tableau 7 — Limites effectivement configurées, par profil et paramètre.",
+      10,
+      "tab-10-26",
+      16
+    ],
+    [
+      "Tableau 8 — Données retenues par environnement.",
+      11,
+      "tab-10-31",
+      17
+    ],
+    [
+      "Tableau 9 — Audit des séries USGS utilisées.",
+      11,
+      "tab-10-34",
+      17
+    ],
+    [
+      "Tableau 10 — Exemple du modèle eau douce/TDS sélectionné.",
+      13,
+      "tab-10-43",
+      19
+    ],
+    [
+      "Tableau 11 — Topics utilisés pour aqua-01.",
+      15,
+      "tab-11-5",
+      21
+    ],
+    [
+      "Tableau 12 — Organisation du stockage SD.",
+      17,
+      "tab-11-15",
+      23
+    ],
+    [
+      "Tableau 13 — Principales routes de l’API.",
+      17,
+      "tab-11-20",
+      23
+    ],
+    [
+      "Tableau 14 — Tests fonctionnels et état des preuves.",
+      22,
+      "tab-13-3",
+      28
+    ],
+    [
+      "Tableau 15 — Deux calculs prédictifs relevés sur l’ESP32.",
+      23,
+      "tab-13-8",
+      29
+    ],
+    [
+      "Tableau 16 — Test externe : Random Forest face à la persistance.",
+      23,
+      "tab-13-14",
+      29
+    ],
+    [
+      "Tableau 17 — Modèles autorisés par le critère interne.",
+      24,
+      "tab-13-17",
+      30
+    ],
+    [
+      "Tableau 18 — Version retenue après confrontation au code.",
+      25,
+      "tab-13-20",
+      31
+    ]
+  ]
+}

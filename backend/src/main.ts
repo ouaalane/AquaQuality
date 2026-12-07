@@ -2,9 +2,6 @@ import { createApp } from './app.js';
 import { loadConfig } from './config.js';
 
 const cfg = loadConfig();
-if (!cfg.adminToken) {
-  console.warn('AQUA_ADMIN_TOKEN is not set: POST /api/config and POST /api/reset are disabled.');
-}
 const app = createApp(cfg);
 
 let stopping = false;

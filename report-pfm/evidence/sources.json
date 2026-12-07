@@ -1,0 +1,131 @@
+[
+  {
+    "file": "bdde3b5f-a4e7-41f8-a84b-28b4f17bb501.jpg",
+    "sha256": "edbdac356db7049143f4821528529d378360f8e521ac89dfeef9f8d253310e45",
+    "used_as": "logo.jpg"
+  },
+  {
+    "file": "WhatsApp Image 2026-12-05 at 19.30.16.jpeg",
+    "sha256": "0dddb3db41e468de16937dcda1374576453cd1e214ed9b45f5c003581fec7ffd",
+    "used_as": "prototype.jpg"
+  },
+  {
+    "file": "WhatsApp Image 2026-12-06 at 02.35.21.jpeg",
+    "sha256": "a4bc266a0c7694bd0de6fd8c7133d3470120e1a0db1f2e841acddae191740b7f",
+    "used_as": "dashboard-overview.jpg"
+  },
+  {
+    "file": "WhatsApp Image 2026-12-06 at 02.35.21 (2).jpeg",
+    "sha256": "1b22523372f766fa388477aed3f8f9bb25f0b044a95442155f03733c7c7d3ff5",
+    "used_as": "dashboard-history.jpg"
+  },
+  {
+    "file": "WhatsApp Image 2026-12-06 at 02.35.21 (3).jpeg",
+    "sha256": "e543cb8b7be8fcd7094e97036cd23f4408bc7877be32410fbd4fc161cffd46d3",
+    "used_as": "dashboard-forecast.jpg"
+  },
+  {
+    "file": "WhatsApp Image 2026-12-06 at 02.35.21 (1).jpeg",
+    "sha256": "601103b71b479fea4c1ce891ee1cbd347e104ff59636f3bd7768300d45bc4a86",
+    "used_as": "dashboard-settings.jpg"
+  },
+  {
+    "file": "WhatsApp Image 2026-12-06 at 02.35.21 (4).jpeg",
+    "sha256": "17bacac444c3db440fae59bee89ec81e3e4e8f0e90d750d32462ab0c0da16566",
+    "used_as": "dashboard-measurements.jpg"
+  },
+  {
+    "file": "WhatsApp Video 2026-12-05 at 19.30.15.mp4",
+    "sha256": "d9f0179f5bc33ddd7a3650058330a48b66b38d06a8ef744bddb7cfe97cb395fc",
+    "duration_s": 2.2666666666666666
+  },
+  {
+    "file": "41598_2026_Article_37287.pdf",
+    "sha256": "f65dcd73ab261998e3dbffcf5d878c62239541fb92fd424e45b23084d8950fb5",
+    "use": "reference, not reproduced"
+  },
+  {
+    "file": "PFE-Rapport-de-projet-de-fin-d’étude-39-1.pdf",
+    "sha256": "1ba2851b9788c2e84b4603e1994bf51e6922063754754c1da2b0d7d808713529",
+    "use": "reference, not reproduced"
+  },
+  {
+    "file": "images (14).jpg",
+    "sha256": "14cfe9f20f584962253a346bf5259c5cad88964d35de947d5425438061899562",
+    "used_as": "university-logo.jpg"
+  },
+  {
+    "file": "téléchargement (2).svg",
+    "sha256": "6fd2b9a2eb3367db8b3cf75e4793b2980d55d5289e4d3976224a5f9dca67da26",
+    "use": "technical illustration included"
+  },
+  {
+    "file": "téléchargement (3).svg",
+    "sha256": "654f388150eb56cb002494b1fa3ed01d83398cf9de7fcf2bcbc1c8c34a0591d1",
+    "use": "technical illustration included"
+  },
+  {
+    "file": "téléchargement (4).svg",
+    "sha256": "3322c377ee937731586f669278da046ada54416fcd4264d8abb997a93bc97f3f",
+    "use": "pedagogical plot replaced with code-derived figure"
+  },
+  {
+    "file": "téléchargement (5).svg",
+    "sha256": "5a753a43af1edac28b485db5a53bad7149a2cba0201e8aca8956a5e29f9325a0",
+    "use": "technical illustration included"
+  },
+  {
+    "file": "qEo6tAnt9OOMYFBWXHRHKz3FZNf5hjX7o8sx3JcthZifrldmU0LhoBtXpfIrJkLvLJiFtPYfi_t5rWm6zj7NI6_lJZswhRFFZYTp4ytLjEz7rlMyNU0UPcMW75OUlujw7wp9XMzmAGPrNXTIHYxX1v8tSnx01I8kVJSOT99KEZUhD1kj69N7NATgNv39o_Ov.jpg",
+    "used_as": "component-esp32.jpg",
+    "component": "ESP32",
+    "sha256": "92fdfe6ac74e6633cdb12fb7ad81d5a469a89b86e4734412af249e8184457781"
+  },
+  {
+    "file": "RC4JFCz-KvjMRlTzAeBHbx2g8zvM-DaMbITJIwwNxpQEUqNj3pUAIsBJ-slXlkwXVfH5KIDO_i7DPP75Om7NFcm-QfaRgsk8dd5drFrWYTIiG7liiBRq4L1W8Zh_Fc8hXmvX-ktEeOPpKuMTtQdaT00fXUO2FHjw2IZ6CV5PI-5oYA1STs9PZWmrMn_EvQqQ.jpg",
+    "used_as": "component-ph.jpg",
+    "component": "Sonde pH et interface",
+    "sha256": "3f382fa1935548704da8de39e313505d5705d2b5c166d8efd670eca7fbb18882"
+  },
+  {
+    "file": "JTkZPJ0FuToHwxbCuThaPZ5jXsqCyOvuzIi3w6a3SkFyslZGPJvSOBJuzvr8VCFvbDXUgLA4NVUWWi2272aYFGVwabsJQkfqs6Mq-6PzYF_8KTaMyjVI3IACz480j-LHsIUr2lVc6iy-eIndx6WL3av_wpJnrbFrZXnJyuKjDp40G1R5szUZL0qXR8Tva08l.jpg",
+    "used_as": "component-ds18b20.jpg",
+    "component": "DS18B20",
+    "sha256": "92931f759e9cbece3a79d9dbfd16570005852fe15617f7cf1f59427753b03cad"
+  },
+  {
+    "file": "JTkZPJ0FuToHwxbCuThaPZ5jXsqCyOvuzIi3w6a3SkFyslZGPJvSOBJuzvr8VCFvbDXUgLA4NVUWWi2272aYFGVwabsJQkfqs6Mq-6PzYF_8KTaMyjVI3IACz480j-LHsIUr2lVc6iy-eIndx6WL3av_wpJnrbFrZXnJyuKjDp40G1R5szUZL0qXR8Tva08l (1).jpg",
+    "component": "DS18B20",
+    "use": "second supplied image of same component; not repeated in the report",
+    "sha256": "92931f759e9cbece3a79d9dbfd16570005852fe15617f7cf1f59427753b03cad"
+  },
+  {
+    "file": "5deb1kF_n0ffVc_udY5291yEPbTTU_zci9nlAlSxPIUCGhbzho_sSMCoBzYzZ-DV1Rdx1sRRtGg09g5C9tzj_aCZgq-RprX8gOCQ4E71_MGtg3ubvldFLntXM5e8FFyjeo8HRQ-J4zArB4cpGFpQ7WqboD9lu21iUDnztarNYMi87O9u6QfPijSXAX9wY14m.jpg",
+    "used_as": "component-tds.jpg",
+    "component": "TDS",
+    "sha256": "c215cab3a71345ff85d232d571fb7c1d51fc1317adae25a5859cc5ffe485d478"
+  },
+  {
+    "file": "xTSZLoSLKie7mcEz7mG44ieTD-fu2OaXwPIJACgUrV5EWKnf5Rk5OvmR0qPAHJQVrJAwkwlDDkSlNtlZUC_rJ9IASn-MZnsnjabwfeweKyGdD4QckVfK9oJqtHzIyHDESzLGbJktXr0uyPOs-g3xh1wXo_2n6qX-MxbLAOwJLNSo7KUMhldCPBN858z2wsoE.jpg",
+    "used_as": "component-turbidity.jpg",
+    "component": "Turbidité",
+    "sha256": "4ce5d676cefe6ac5d5349d4a04bf214215f9232912fef1bbe102c16d53352e77"
+  },
+  {
+    "file": "Ls-J5jfW9tlyDfUqJjghSzF3k8UsNwlaB3joI2dM---cztfeaymMrLlviNoZiOtIxAZhdMnK0pRpQFWKhYdkxDPmNGqeC8-oMmc_20a2uuZV7TfLmzYsnIFQcw_Bp5mCaKZeNgMIzvUip3AC5l7nTRxDR_-oRbS1yBjyPXkbZ4MZ6nolxf2yrAVGvVf2B-e8.jpg",
+    "used_as": "component-lcd.jpg",
+    "component": "LCD 1602",
+    "sha256": "a99348fb166993a972fe1c39f03650477a69cc3dd89b0063cccd4c23526c66d1"
+  },
+  {
+    "file": "module-de-lecteur-carte-micro-sd-pour-arduino.webp",
+    "used_as": "component-sd.png",
+    "component": "Lecteur microSD",
+    "sha256": "df64b118d447f13e92dc2fa549fc34b46dfacd6858e9cfc458b8540bfe84ea9c"
+  },
+  {
+    "file": "module-buzzer-passif-pour-arduino.jpg",
+    "used_as": "component-buzzer.jpg",
+    "component": "Buzzer passif",
+    "sha256": "d52fc813b60efe396bcb1e8f040c77c03e64b1d3eca70f2c977583f62bf02612"
+  }
+]

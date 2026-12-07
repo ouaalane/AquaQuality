@@ -2,7 +2,7 @@
   "name": "aqua-quality-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "AQua Quality VPS backend: MQTT ingestion, MongoDB persistence, REST history, coordinated reset. Intelligence runs on the ESP32.",
+  "description": "AQua Quality backend: stores device MQTT messages in MongoDB, REST API, sends commands. Forecasts are computed on the ESP32.",
   "type": "module",
   "main": "dist/src/main.js",
   "engines": {

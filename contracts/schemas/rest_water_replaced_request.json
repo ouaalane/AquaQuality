@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aqua-quality.local/schemas/rest_water_replaced_request.json",
+  "title": "POST /api/water-replaced body (explicit confirmation)",
+  "type": "object",
+  "required": ["confirm"],
+  "additionalProperties": false,
+  "properties": { "confirm": { "const": "WATER_REPLACED" } }
+}

@@ -1,128 +1,204 @@
 // forecast.cpp - see forecast.h.
 #include "forecast.h"
 #include <string.h>
-#include "assessment.h"
 #include "config.h"
-#include "holt.h"
+#include "features.h"
 
-// ---- BucketAverager ----------------------------------------------------------------
+static RfWorkspace workspace;  // 4.6 KB, reused for every sensor (never two models at once)
 
-void BucketAverager::startBucket(uint32_t startUtc) {
-  startUtc_ = startUtc;
-  for (int p = 0; p < PARAMETER_COUNT; p++) {
-    sum_[p] = 0;
-    count_[p] = 0;
-  }
+const char* sensorForecastStatusName(SensorForecastStatus s) {
+  static const char* names[] = {"unavailable", "available", "experimental"};
+  return names[s];
 }
 
-bool BucketAverager::add(uint32_t utc, const Measurement& m) {
-  uint32_t bucketStart = utc - (utc % BUCKET_SECONDS);  // e.g. 10:07 -> 10:00
-  bool previousCompleted = false;
-
-  if (bucketStart != startUtc_) {
-    if (startUtc_ != 0) {
-      // Close the previous bucket.
-      completedStartUtc = startUtc_;
-      for (int p = 0; p < PARAMETER_COUNT; p++) {
-        bool enoughReadings = count_[p] >= BUCKET_MIN_READINGS;
-        completedAverages[p] = enoughReadings ? sum_[p] / count_[p] : NAN;
-      }
-      previousCompleted = true;
-    }
-    startBucket(bucketStart);
-  }
-
-  for (int p = 0; p < PARAMETER_COUNT; p++) {
-    if (m.values[p].isOk()) {
-      sum_[p] += m.values[p].value;
-      count_[p]++;
-    }
-  }
-  return previousCompleted;
+const char* environmentName(int profileIndex) {
+  // Same order as the profiles: normal_water = natural freshwater (USGS river data).
+  static const char* names[] = {"natural_freshwater", "aquarium", "aquaculture", "swimming_pool"};
+  return (profileIndex >= 0 && profileIndex < ENVIRONMENT_COUNT) ? names[profileIndex] : "?";
 }
 
-// ---- History ------------------------------------------------------------------------
+// ---- Manifest ------------------------------------------------------------------------------------
 
-static const uint32_t MAX_FILLED_GAP_BUCKETS = 4;  // 1 hour
-
-void History::append(const float averages[PARAMETER_COUNT]) {
-  if (count_ == CAPACITY) {
-    // Full: drop the oldest bucket by shifting everything one place to the left.
-    for (int p = 0; p < PARAMETER_COUNT; p++) {
-      memmove(values_[p], values_[p] + 1, (CAPACITY - 1) * sizeof(float));
-    }
-    count_--;
-  }
-  for (int p = 0; p < PARAMETER_COUNT; p++) values_[p][count_] = averages[p];
-  count_++;
+static uint16_t le16(const uint8_t* p) { return (uint16_t)(p[0] | (p[1] << 8)); }
+static uint32_t le32(const uint8_t* p) {
+  return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 
-void History::add(uint32_t bucketStartUtc, const float averages[PARAMETER_COUNT]) {
-  for (int p = 0; p < PARAMETER_COUNT; p++) {
-    if (isnan(averages[p])) {
-      clear();  // a sensor was broken for this whole bucket: the series is interrupted
-      return;
-    }
+bool parseManifest(const uint8_t* d, int length, Manifest& m) {
+  m = Manifest();
+  const int slots = ENVIRONMENT_COUNT * MODEL_SENSOR_COUNT;
+  if (length != 8 + slots * 16 + 4 || memcmp(d, "AQMF", 4) != 0 || le16(d + 4) != 1 || le16(d + 6) != slots)
+    return false;
+  if (crc32Update(0, d, length - 4) != le32(d + length - 4)) return false;
+  for (int i = 0; i < slots; i++) {
+    const uint8_t* s = d + 8 + i * 16;
+    int env = s[0], sensor = s[1];
+    if (env >= ENVIRONMENT_COUNT || sensor >= MODEL_SENSOR_COUNT || s[2] > SLOT_EXPERIMENTAL) return false;
+    ManifestSlot& slot = m.slots[env][sensor];
+    slot.status = s[2];
+    slot.modelVersion = le16(s + 4);
+    slot.payloadCrc = le32(s + 8);
+    slot.fileSize = le32(s + 12);
   }
-
-  if (count_ > 0) {
-    if (bucketStartUtc <= lastBucketUtc_) return;  // old or duplicate bucket
-    uint32_t missing = (bucketStartUtc - lastBucketUtc_) / BUCKET_SECONDS - 1;
-    if (missing > MAX_FILLED_GAP_BUCKETS) {
-      clear();  // too long without data: old history no longer matches the present
-    } else {
-      float last[PARAMETER_COUNT];
-      for (int p = 0; p < PARAMETER_COUNT; p++) last[p] = values_[p][count_ - 1];
-      for (uint32_t i = 0; i < missing; i++) append(last);
-    }
-  }
-  append(averages);
-  lastBucketUtc_ = bucketStartUtc;
+  m.loaded = true;
+  return true;
 }
 
-// ---- Forecast -------------------------------------------------------------------------
+// ---- Horizon ---------------------------------------------------------------------------------------
 
-int forecastHorizonHours(float historyHours) {
-  if (historyHours >= 14 * 24) return 7 * 24;
-  if (historyHours >= 7 * 24) return 3 * 24;
-  if (historyHours >= 3 * 24) return 24;
-  if (historyHours >= FORECAST_MIN_HISTORY_HOURS) return 3;
+int horizonForHistory(int runHours) {
+  if (runHours >= 14 * 24) return 168;
+  if (runHours >= 7 * 24) return 72;
+  if (runHours >= HourlyHistory::WINDOW) return 24;  // 3 days
   return 0;
 }
 
-// Predictions can leave the physically possible range: bring them back inside it.
-static float keepPhysical(int parameter, float value) {
-  if (parameter == PH) return fminf(fmaxf(value, 0.0f), 14.0f);
-  if (parameter == TDS || parameter == TURBIDITY) return fmaxf(value, 0.0f);
-  return value;  // temperature can be negative
+void makeUnavailableForecast(Forecast& f, int profileIndex, uint32_t nowUtc, const char* reason) {
+  f.createdUtc = nowUtc;
+  f.originUtc = 0;
+  f.profileIndex = profileIndex;
+  f.historyHours = 0;
+  f.horizonHours = 0;
+  f.available = false;
+  f.reason = reason;
+  f.urgent = UrgentForecast();
+  for (int s = 0; s < FORECAST_SENSORS; s++) {
+    f.sensors[s].status = FC_UNAVAILABLE;
+    f.sensors[s].reason = reason;
+    f.sensors[s].modelVersion = 0;
+    f.sensors[s].count = 0;
+  }
 }
 
-Forecast makeForecast(const History& history, const Profile& profile, uint32_t nowUtc) {
-  static const int POINT_HOURS[MAX_FORECAST_POINTS] = {1, 3, 6, 12, 24, 48, 72, 120, 168};
+// ---- Job -------------------------------------------------------------------------------------------
 
-  Forecast f;
-  f.createdUtc = nowUtc;
-  f.historyHours = history.hours();
-  int horizonHours = forecastHorizonHours(f.historyHours);
-  if (horizonHours == 0 || history.count() < 2) return f;  // not enough history yet
+void ForecastJob::start(const HourlyHistory& history, int profileIndex, uint32_t nowUtc, Forecast& out) {
+  history_ = &history;
+  out_ = &out;
+  makeUnavailableForecast(out, profileIndex, nowUtc, nowUtc == 0 ? "time_unknown" : "not_enough_history");
+  out.originUtc = history.lastHourEndUtc();
+  next_ = 0;
+  running_ = nowUtc != 0 && out.originUtc != 0;
+}
 
-  HoltModel models[PARAMETER_COUNT];
-  for (int p = 0; p < PARAMETER_COUNT; p++) models[p] = fitHolt(history.series(p), history.count());
+bool ForecastJob::step(ModelSource& models) {
+  if (!running_) return true;
+  runSensor(models, next_++);
+  if (next_ < FORECAST_SENSORS) return false;
+  finish();
+  running_ = false;
+  return true;
+}
 
-  for (int hours : POINT_HOURS) {
-    if (hours > horizonHours) break;
-    ForecastPoint& point = f.points[f.pointCount++];
-    int steps = hours * 4;  // four 15-minute steps per hour
-    point.hoursAhead = hours;
-    point.utc = history.lastBucketUtc() + steps * BUCKET_SECONDS;
-    for (int p = 0; p < PARAMETER_COUNT; p++) {
-      point.values[p] = keepPhysical(p, holtForecast(models[p], steps));
-    }
-    Assessment a = assessValues(profile, point.values);
-    point.qualityIndex = a.qualityIndex;
-    point.severity = a.severity;
+// Runs the model of one sensor; any problem only marks THIS sensor unavailable.
+void ForecastJob::runSensor(ModelSource& models, int sensor) {
+  SensorForecast& sf = out_->sensors[sensor];
+  int env = out_->profileIndex;
+  int run = history_->runHours(sensor);
+  int wanted = horizonForHistory(run);
+
+  if (!models.storageAvailable()) { sf.reason = "sd_unavailable"; return; }
+  const Manifest& manifest = models.manifest();
+  if (!manifest.loaded) { sf.reason = "model_missing"; return; }
+  const ManifestSlot& slot = manifest.slots[env][sensor];
+  if (slot.status == SLOT_NO_MODEL) { sf.reason = "no_model"; return; }
+  if (wanted == 0) { sf.reason = "not_enough_history"; return; }
+
+  float window[HourlyHistory::WINDOW];
+  float features[FEATURE_COUNT];
+  if (!history_->window(sensor, window) || !computeFeatures(window, features)) {
+    sf.reason = "invalid_input";
+    return;
   }
-  f.available = true;
-  f.reason = nullptr;
-  return f;
+  float last = window[HourlyHistory::WINDOW - 1];
+
+  ByteReader* file = models.open(env, sensor);
+  if (!file) { sf.reason = "model_missing"; return; }
+  RfHeader h;
+  RfResult r = rfReadHeader(*file, h);
+  // The file must be exactly the model the manifest announces, for this environment and sensor.
+  bool matches = r == RF_OK && h.environment == env && h.sensor == sensor && h.modelVersion == slot.modelVersion &&
+                 h.featureSchema == FEATURE_SCHEMA_VERSION && h.featureCount == FEATURE_COUNT &&
+                 h.windowHours == HourlyHistory::WINDOW;
+  uint32_t crc = 0;
+  int count = wanted < h.maxHorizonHours ? wanted : h.maxHorizonHours;
+  if (matches) r = rfPredict(*file, h, features, last, count, sf.values, workspace, &crc);
+  models.close();
+  if (!matches || r != RF_OK || crc != slot.payloadCrc) {
+    sf.reason = "model_invalid";
+    return;
+  }
+  for (int i = 0; i < count; i++) {
+    if (!isfinite(sf.values[i])) { sf.reason = "model_invalid"; return; }
+  }
+
+  sf.count = count;
+  sf.modelVersion = h.modelVersion;
+  sf.status = h.status == RF_STATUS_AVAILABLE ? FC_AVAILABLE : FC_EXPERIMENTAL;
+  sf.reason = nullptr;
+  // A Random Forest cannot predict outside what it has seen: never use it for warnings then.
+  if (last < h.trainMin || last > h.trainMax) {
+    sf.status = FC_EXPERIMENTAL;
+    sf.reason = "out_of_training_range";
+  }
+}
+
+// Same limit checks as the live assessment (critical first). Returns false if no limit is crossed.
+static bool crossedLimit(const Limits& lim, float v, Problem& problem, Severity& severity, float& limit) {
+  if (v < lim.criticalLow) { problem = TOO_LOW; severity = CRITICAL; limit = lim.criticalLow; }
+  else if (v > lim.criticalHigh) { problem = TOO_HIGH; severity = CRITICAL; limit = lim.criticalHigh; }
+  else if (v < lim.warningLow) { problem = TOO_LOW; severity = WARNING; limit = lim.warningLow; }
+  else if (v > lim.warningHigh) { problem = TOO_HIGH; severity = WARNING; limit = lim.warningHigh; }
+  else return false;
+  return true;
+}
+
+void ForecastJob::finish() {
+  Forecast& f = *out_;
+  // One common horizon: the shortest one among the sensors that produced values.
+  int horizon = 0, history = 0, longestRun = 0;
+  for (int s = 0; s < FORECAST_SENSORS; s++) {
+    int run = history_->runHours(s);
+    if (run > longestRun) longestRun = run;
+    if (f.sensors[s].status == FC_UNAVAILABLE) continue;
+    if (horizon == 0 || f.sensors[s].count < horizon) horizon = f.sensors[s].count;
+    if (history == 0 || run < history) history = run;
+  }
+  f.available = horizon > 0;
+  f.horizonHours = horizon;
+  f.historyHours = f.available ? history : longestRun;
+  if (f.available) f.reason = nullptr;
+  else {
+    // Report the reason of the first sensor (they are usually all the same).
+    f.reason = f.sensors[0].reason;
+  }
+
+  // Earliest predicted limit crossing, validated ("available") sensors only.
+  const Profile& profile = profileAt(f.profileIndex);
+  f.urgent = UrgentForecast();
+  for (int i = 0; i < horizon && !f.urgent.present; i++) {
+    for (int s = 0; s < FORECAST_SENSORS; s++) {
+      if (f.sensors[s].status != FC_AVAILABLE) continue;
+      Problem problem;
+      Severity severity;
+      float limit;
+      float v = f.sensors[s].values[i];
+      if (s == WATER_LEVEL) {  // same rule as the live reading: below the "low" line -> warning
+        if (v >= WATER_LEVEL_LOW_CM) continue;
+        problem = TOO_LOW;  // forecast contract: urgent.problem is too_low / too_high only
+        severity = WARNING;
+        limit = WATER_LEVEL_LOW_CM;
+      } else if (!crossedLimit(profile.limits[s], v, problem, severity, limit)) {
+        continue;
+      }
+      if (f.urgent.present && severity <= f.urgent.severity) continue;
+      f.urgent.present = true;
+      f.urgent.hoursAhead = i + 1;
+      f.urgent.parameter = (Parameter)s;
+      f.urgent.problem = problem;
+      f.urgent.severity = severity;
+      f.urgent.value = v;
+      f.urgent.limit = limit;
+    }
+  }
 }

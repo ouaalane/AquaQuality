@@ -7,16 +7,9 @@ export const PROFILES_PATH = path.resolve(PACKAGE_ROOT, '..', 'contracts', 'prof
 const SIM_PATH = path.resolve(PACKAGE_ROOT, '..', 'tools', 'device-sim', 'device-sim.mjs');
 
 // The simulator is plain JS outside the TS project; load it dynamically.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Sim = any;
-export async function loadSimClass(): Promise<new (o: Record<string, unknown>) => Sim> {
-  const mod = (await import(pathToFileURL(SIM_PATH).href)) as { SimDevice: new (o: Record<string, unknown>) => Sim };
-  return mod.SimDevice;
-}
-
-/** A simulator instance used only to generate contract-conformant payloads (never connected). */
-export async function offlineSim(opts: Record<string, unknown> = {}): Promise<Sim> {
-  const SimDevice = await loadSimClass();
+export async function newSim(opts: Record<string, unknown> = {}): Promise<Sim> {
+  const { SimDevice } = (await import(pathToFileURL(SIM_PATH).href)) as { SimDevice: new (o: Record<string, unknown>) => Sim };
   return new SimDevice({ deviceId: 'aqua-01', url: 'mqtt://unused', connect: () => { throw new Error('offline sim'); }, ...opts });
 }
 

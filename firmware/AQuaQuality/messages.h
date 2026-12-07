@@ -26,7 +26,7 @@ struct Command {
 namespace messages {
 
 String telemetry(const Reading& reading);
-String forecast(const Forecast& forecast, const char* profileId);
+String forecast(const Forecast& forecast);
 String status(const DeviceStatus& status);
 String offlineStatus();  // "last will": published by the broker if the device disappears
 

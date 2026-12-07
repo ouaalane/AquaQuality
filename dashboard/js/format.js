@@ -1,50 +1,41 @@
 // Formatting helpers and shared constants (no DOM state).
 
 export const PARAMS = [
-  { key: 'ph', label: 'pH', unit: 'pH', unitLabel: '', icon: 'i-ph', digits: 2 },
-  { key: 'temperature', label: 'Temperature', unit: 'degC', unitLabel: '°C', icon: 'i-temp', digits: 1 },
-  { key: 'tds', label: 'TDS', unit: 'ppm', unitLabel: 'ppm', icon: 'i-tds', digits: 0 },
-  { key: 'turbidity', label: 'Turbidity', unit: 'NTU', unitLabel: 'NTU', icon: 'i-turbidity', digits: 1 },
+  { key: 'ph', label: 'pH', unitLabel: '', icon: 'i-ph', digits: 2 },
+  { key: 'temperature', label: 'Temperature', unitLabel: '°C', icon: 'i-temp', digits: 1 },
+  { key: 'tds', label: 'TDS', unitLabel: 'ppm', icon: 'i-tds', digits: 0 },
+  { key: 'turbidity', label: 'Turbidity', unitLabel: 'NTU', icon: 'i-turbidity', digits: 1 },
 ];
+// Forecast charts also include the water level (in cm, from the level strip).
+export const FORECAST_PARAMS = [...PARAMS, { key: 'waterLevel', label: 'Water level', unitLabel: 'cm', icon: 'i-level', digits: 1 }];
+export const PARAM_LABEL = { ph: 'pH', temperature: 'Temperature', tds: 'TDS', turbidity: 'Turbidity', waterLevel: 'Water level' };
+export const UNIT_OF = { ph: '', temperature: '°C', tds: 'ppm', turbidity: 'NTU', waterLevel: '' };
 
-export const UNIT_LABEL = { pH: '', degC: '°C', ppm: 'ppm', NTU: 'NTU', '%': '%', mV: 'mV' };
+/** telemetry sensorStatus */
+export const STATUS_TEXT = { ok: 'Valid', error: 'Sensor error', missing: 'Not detected' };
 
-export const STATUS_TEXT = {
-  ok: 'Valid',
-  unconfigured: 'Not configured',
-  uncalibrated: 'Uncalibrated',
-  invalid: 'Invalid reading',
-  saturated: 'Signal saturated',
-  disconnected: 'Not detected',
-  out_of_range: 'Outside verified range',
-  missing: 'No sample',
+export const SEVERITY_TEXT = { normal: 'Normal', warning: 'Warning', critical: 'Critical', fault: 'Fault' };
+export const SEVERITY_RANK = { normal: 0, warning: 1, fault: 2, critical: 3 };
+
+export const PROBLEM_TEXT = { too_low: 'too low', too_high: 'too high', sensor_error: 'sensor error', level_low: 'water level low' };
+
+/** Random Forest environment ids (one model set per environment). */
+export const ENV_TEXT = {
+  natural_freshwater: 'Natural freshwater', aquarium: 'Aquarium', aquaculture: 'Aquaculture', swimming_pool: 'Swimming pool',
 };
 
-export const SEVERITY_TEXT = {
-  normal: 'Normal', warning: 'Warning', critical: 'Critical', unknown: 'Unknown',
-  fault: 'Fault', info: 'Info',
-};
-
-export const SEVERITY_RANK = { info: 0, normal: 0, warning: 1, unknown: 2, fault: 2, critical: 3 };
-
-export const FIS_TEXT = {
-  ok: 'Inference complete',
-  incomplete_input: 'Incomplete input — score withheld',
-  zero_activation: 'No rule activated — score withheld',
-};
-
+/** Why a sensor (or the whole forecast) has no prediction. */
 export const FORECAST_REASON_TEXT = {
-  insufficient_history: 'Not enough contiguous valid history yet (at least 1 day of 15-minute buckets is needed).',
-  time_unknown: 'Device clock not synchronised; time-aligned forecasting is paused.',
-  sensor_unavailable: 'One or more required sensors are unavailable.',
-  model_not_fitted: 'Forecast model has not been fitted yet.',
-  stale_model: 'Forecast model is stale.',
-  session_changed: 'Monitoring session changed; forecasting restarted.',
-  numerical_failure: 'Forecast computation failed numerically.',
-  reset_pending: 'Water replacement reset in progress.',
+  not_enough_history: 'Not enough history of the current water yet (at least 3 days are needed).',
+  time_unknown: 'Device clock not synchronised.',
+  no_model: 'No trained model for this environment and sensor.',
+  model_missing: 'Model file not found on the SD card.',
+  model_invalid: 'Model file corrupted or of the wrong version.',
+  sd_unavailable: 'SD card not available.',
+  invalid_input: 'Recent measurements are invalid.',
 };
 
-export const LEVEL_TEXT = { low: 'Low', normal: 'Normal', unknown: 'Unknown' };
+export const LEVEL_TEXT = { low: 'Low', normal: 'Normal' };
 
 export function esc(v) {
   return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -55,8 +46,6 @@ export function num(v, digits = 1) {
   return Number(v).toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
-export function unitLabel(u) { return UNIT_LABEL[u] ?? u ?? ''; }
-
 export function parseTime(iso) {
   if (!iso) return null;
   const t = Date.parse(iso);
@@ -66,11 +55,10 @@ export function parseTime(iso) {
 export function fmtTime(iso, withDate = true) {
   const t = typeof iso === 'number' ? iso : parseTime(iso);
   if (t === null) return '—';
-  const d = new Date(t);
   const opts = withDate
     ? { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }
     : { hour: '2-digit', minute: '2-digit' };
-  return d.toLocaleString(undefined, opts);
+  return new Date(t).toLocaleString(undefined, opts);
 }
 
 export function fmtAgo(ms) {
@@ -91,45 +79,14 @@ export function fmtHorizon(hours) {
   return `${num(d, d % 1 ? 1 : 0)} days`;
 }
 
-export function fmtBytes(b) {
-  if (!Number.isFinite(b)) return '—';
-  const u = ['B', 'KB', 'MB', 'GB', 'TB'];
-  let i = 0; let v = b;
-  while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
-  return `${v.toFixed(v >= 100 || i === 0 ? 0 : 1)} ${u[i]}`;
-}
-
-/** Lexicographic compare of numeric ordering keys, e.g. [generation, sessionId, seq]. */
-export function cmpKey(a, b) {
-  for (let i = 0; i < Math.max(a.length, b.length); i++) {
-    const x = a[i] ?? -1; const y = b[i] ?? -1;
-    if (x !== y) return x < y ? -1 : 1;
-  }
-  return 0;
-}
-
 export function worst(sevs) {
   let best = null;
   for (const s of sevs) if (s && (best === null || (SEVERITY_RANK[s] ?? 0) > (SEVERITY_RANK[best] ?? 0))) best = s;
   return best;
 }
 
-// Stable diagnostic codes (contracts/README.md §3.1) -> short human text.
-export const CODE_TEXT = {
-  PH_TOO_LOW: 'pH too low', PH_TOO_HIGH: 'pH too high',
-  TEMP_TOO_LOW: 'Temperature too low', TEMP_TOO_HIGH: 'Temperature too high',
-  TDS_TOO_LOW: 'TDS too low', TDS_TOO_HIGH: 'TDS too high',
-  TURBIDITY_TOO_HIGH: 'Turbidity too high', TURBIDITY_TOO_LOW: 'Turbidity too low',
-  LEVEL_LOW: 'Water level low', LEVEL_UNKNOWN: 'Water level unknown',
-  SENSOR_INVALID: 'Sensor reading invalid', SENSOR_UNCONFIGURED: 'Sensor not configured',
-  SENSOR_UNCALIBRATED: 'Sensor not calibrated', SENSOR_SATURATED: 'Sensor saturated',
-  SENSOR_DISCONNECTED: 'Sensor disconnected', SENSOR_OUT_OF_RANGE: 'Outside verified sensor range',
-  SENSOR_RANGE_INSUFFICIENT: 'Sensor range may be insufficient', FIS_ZERO_ACTIVATION: 'No fuzzy rule activated',
-  FIS_INCOMPLETE_INPUT: 'Incomplete input', STORAGE_FAULT: 'Storage fault',
-};
-/** "TEMP_TOO_HIGH, PH_TOO_HIGH" -> "Temperature too high, pH too high"; free text passes through. */
-export function reasonText(reason) {
-  if (!reason) return '';
-  const parts = String(reason).split(/\s*,\s*/);
-  return parts.every((p) => /^[A-Z_]+$/.test(p)) ? parts.map((p) => CODE_TEXT[p] || p).join(', ') : String(reason);
+/** {parameter:'ph', problem:'too_high'} -> "pH too high" */
+export function problemText(d) {
+  if (d.problem === 'level_low') return 'Water level low';
+  return `${PARAM_LABEL[d.parameter] || d.parameter} ${PROBLEM_TEXT[d.problem] || d.problem}`;
 }

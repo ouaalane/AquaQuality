@@ -1,0 +1,56 @@
+[
+  {
+    "file": "qEo6tAnt9OOMYFBWXHRHKz3FZNf5hjX7o8sx3JcthZifrldmU0LhoBtXpfIrJkLvLJiFtPYfi_t5rWm6zj7NI6_lJZswhRFFZYTp4ytLjEz7rlMyNU0UPcMW75OUlujw7wp9XMzmAGPrNXTIHYxX1v8tSnx01I8kVJSOT99KEZUhD1kj69N7NATgNv39o_Ov.jpg",
+    "used_as": "component-esp32.jpg",
+    "component": "ESP32",
+    "sha256": "92fdfe6ac74e6633cdb12fb7ad81d5a469a89b86e4734412af249e8184457781"
+  },
+  {
+    "file": "RC4JFCz-KvjMRlTzAeBHbx2g8zvM-DaMbITJIwwNxpQEUqNj3pUAIsBJ-slXlkwXVfH5KIDO_i7DPP75Om7NFcm-QfaRgsk8dd5drFrWYTIiG7liiBRq4L1W8Zh_Fc8hXmvX-ktEeOPpKuMTtQdaT00fXUO2FHjw2IZ6CV5PI-5oYA1STs9PZWmrMn_EvQqQ.jpg",
+    "used_as": "component-ph.jpg",
+    "component": "Sonde pH et interface",
+    "sha256": "3f382fa1935548704da8de39e313505d5705d2b5c166d8efd670eca7fbb18882"
+  },
+  {
+    "file": "JTkZPJ0FuToHwxbCuThaPZ5jXsqCyOvuzIi3w6a3SkFyslZGPJvSOBJuzvr8VCFvbDXUgLA4NVUWWi2272aYFGVwabsJQkfqs6Mq-6PzYF_8KTaMyjVI3IACz480j-LHsIUr2lVc6iy-eIndx6WL3av_wpJnrbFrZXnJyuKjDp40G1R5szUZL0qXR8Tva08l.jpg",
+    "used_as": "component-ds18b20.jpg",
+    "component": "DS18B20",
+    "sha256": "92931f759e9cbece3a79d9dbfd16570005852fe15617f7cf1f59427753b03cad"
+  },
+  {
+    "file": "JTkZPJ0FuToHwxbCuThaPZ5jXsqCyOvuzIi3w6a3SkFyslZGPJvSOBJuzvr8VCFvbDXUgLA4NVUWWi2272aYFGVwabsJQkfqs6Mq-6PzYF_8KTaMyjVI3IACz480j-LHsIUr2lVc6iy-eIndx6WL3av_wpJnrbFrZXnJyuKjDp40G1R5szUZL0qXR8Tva08l (1).jpg",
+    "component": "DS18B20",
+    "use": "second supplied image of same component; not repeated in the report",
+    "sha256": "92931f759e9cbece3a79d9dbfd16570005852fe15617f7cf1f59427753b03cad"
+  },
+  {
+    "file": "5deb1kF_n0ffVc_udY5291yEPbTTU_zci9nlAlSxPIUCGhbzho_sSMCoBzYzZ-DV1Rdx1sRRtGg09g5C9tzj_aCZgq-RprX8gOCQ4E71_MGtg3ubvldFLntXM5e8FFyjeo8HRQ-J4zArB4cpGFpQ7WqboD9lu21iUDnztarNYMi87O9u6QfPijSXAX9wY14m.jpg",
+    "used_as": "component-tds.jpg",
+    "component": "TDS",
+    "sha256": "c215cab3a71345ff85d232d571fb7c1d51fc1317adae25a5859cc5ffe485d478"
+  },
+  {
+    "file": "xTSZLoSLKie7mcEz7mG44ieTD-fu2OaXwPIJACgUrV5EWKnf5Rk5OvmR0qPAHJQVrJAwkwlDDkSlNtlZUC_rJ9IASn-MZnsnjabwfeweKyGdD4QckVfK9oJqtHzIyHDESzLGbJktXr0uyPOs-g3xh1wXo_2n6qX-MxbLAOwJLNSo7KUMhldCPBN858z2wsoE.jpg",
+    "used_as": "component-turbidity.jpg",
+    "component": "Turbidité",
+    "sha256": "4ce5d676cefe6ac5d5349d4a04bf214215f9232912fef1bbe102c16d53352e77"
+  },
+  {
+    "file": "Ls-J5jfW9tlyDfUqJjghSzF3k8UsNwlaB3joI2dM---cztfeaymMrLlviNoZiOtIxAZhdMnK0pRpQFWKhYdkxDPmNGqeC8-oMmc_20a2uuZV7TfLmzYsnIFQcw_Bp5mCaKZeNgMIzvUip3AC5l7nTRxDR_-oRbS1yBjyPXkbZ4MZ6nolxf2yrAVGvVf2B-e8.jpg",
+    "used_as": "component-lcd.jpg",
+    "component": "LCD 1602",
+    "sha256": "a99348fb166993a972fe1c39f03650477a69cc3dd89b0063cccd4c23526c66d1"
+  },
+  {
+    "file": "module-de-lecteur-carte-micro-sd-pour-arduino.webp",
+    "used_as": "component-sd.png",
+    "component": "Lecteur microSD",
+    "sha256": "df64b118d447f13e92dc2fa549fc34b46dfacd6858e9cfc458b8540bfe84ea9c"
+  },
+  {
+    "file": "module-buzzer-passif-pour-arduino.jpg",
+    "used_as": "component-buzzer.jpg",
+    "component": "Buzzer passif",
+    "sha256": "d52fc813b60efe396bcb1e8f040c77c03e64b1d3eca70f2c977583f62bf02612"
+  }
+]

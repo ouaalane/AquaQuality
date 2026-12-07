@@ -1,5 +1,6 @@
 // assessment.cpp - see assessment.h.
 #include "assessment.h"
+#include "config.h"
 #include "fuzzy.h"
 
 static const float INDEX_WARNING_BELOW = 60;
@@ -55,7 +56,8 @@ Assessment assessMeasurement(const Profile& profile, const Measurement& m) {
     values[p] = m.values[p].value;
     if (!m.values[p].isOk()) a.add(makeDiagnostic((Parameter)p, SENSOR_FAILED, FAULT, NAN, NAN));
   }
-  if (m.level.isLow) a.add(makeDiagnostic(WATER_LEVEL, LEVEL_LOW, WARNING, m.level.rawMv, NAN));
+  // Same unit as the water level forecast: cm (NAN if the strip reading is unusable).
+  if (m.level.isLow) a.add(makeDiagnostic(WATER_LEVEL, LEVEL_LOW, WARNING, m.level.cm, WATER_LEVEL_LOW_CM));
   assessValuesInto(profile, values, a);
   return a;
 }

@@ -1,0 +1,69 @@
+AQUAQUALITY — RAPPORT ACADÉMIQUE RÉVISÉ
+
+Livrables actuels
+  AQuaQuality_Rapport_PFM.pdf : version de référence, 32 pages A4.
+  AQuaQuality_Rapport_PFM_editable.docx : version modifiable.
+  AQuaQuality_sources_editables.zip : manuscrit, figures, générateur et contrôles.
+Seuls le dernier PDF et le dernier Word sont conservés.
+
+Révision
+  Six chapitres : besoins, matériel, intelligence embarquée, communication,
+  réalisation/interface, tests et discussion. 14 figures et 18 tableaux.
+  Texte continu entre les sections ; nouvelles pages aux parties majeures.
+  Résumé et Abstract réunis sur une page, chacun avec ses mots-clés.
+  Times New Roman : corps 12 pt, sections 14 pt, chapitres 18 pt.
+  Marges 2,5 cm ; pagination romaine puis arabe ; sommaire cliquable.
+
+Informations administratives
+  Université Cadi Ayyad — Faculté des Sciences Semlalia, Marrakech.
+  Logo fourni intégré ; année universitaire 2026–2027.
+  Les six noms des étudiants et le nom du professeur sont intégrés.
+  Filière : Sciences informatiques — S5 ; module : IoT. Date de soutenance : 11/12/2026.
+
+Preuves et limites
+  Texte confronté au code, aux profils, aux rapports de modèles et au journal.
+  Les 681/684 ms concernent une prévision sur historique de démonstration.
+  Les résultats sur sources externes ne valident pas la précision sur bac.
+  Étalonnage traçable, références exactes des modules et tests de coupure manquants.
+  Liaison matérielle observée : WS sans TLS ; PUBACK distinct du stockage MongoDB.
+  Les photographies et captures réelles sont conservées ; aucun faux essai créé.
+
+SVG fournis
+  (2) architecture : figure 1 ; (3) reprise réseau : figure 8.
+  (4) fonctions floues pédagogiques : source conservée, remplacée dans le rapport
+      par la figure 4 calculée avec les paramètres du code.
+  (5) Random Forest : figure 5, trois arbres illustratifs.
+
+Édition Word
+  Le PDF fait foi pour la pagination contrôlée. Le Word peut se redistribuer
+  selon l'application et les polices. Après modification, actualiser les champs
+  et le sommaire avec F9 ou clic droit, mettre à jour toute la table.
+  Le DOCX a été contrôlé comme paquet OOXML : XML, images, relations et champs.
+  Son rendu dans Microsoft Word n'a pas été contrôlé pendant cette session.
+
+Reconstruction depuis ce dossier
+  python audit_academic_facts.py
+  python academic_report.py
+
+  academic_content.py : manuscrit et tableaux issus des sources locales.
+  academic_report.py : mise en page continue et vérifications de sortie.
+  academic_figures.py : figures et fonctions d'appartenance réelles.
+  build_report.py : fonctions auxiliaires de fabrication du Word.
+  render_supplied_svgs.mjs : conversion initiale des SVG, déjà fournis dans assets.
+  evidence/technical-audit.json : vérifications factuelles et empreintes des sources.
+  evidence/academic-pagination.json : renvois de pages, figures et tableaux.
+  evidence/validation.json : résultats des contrôles.
+
+Dépendances : reportlab, pymupdf, Pillow, matplotlib, numpy, opencv-python.
+Windows avec Times New Roman installé. Les sources locales du dépôt sont
+lues dans le dossier parent : conserver cette arborescence ou adapter ROOT.
+
+Illustrations des composants : figure 2, page physique 11 du PDF.
+Huit composants illustrés ; seconde image DS18B20 non répétée.
+
+Les logos, photographies et captures gardent leurs couleurs originales.
+
+Titre officiel : AQua Quality — A TinyML-Enabled Edge-IoT System for RealTime Water-Quality Anomaly Detection in Aquariums, Swimming Pools and Aquaculture Environments
+Nature du document : Projet de fin de module d’IoT
+Le rapport se termine par la conclusion générale, sans bibliographie ni annexes.
+Texte, titres et tableaux : noir et gris. Schémas et graphiques : en couleur.

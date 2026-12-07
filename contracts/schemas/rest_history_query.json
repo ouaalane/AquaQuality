@@ -1,36 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aqua-quality.local/schemas/rest_history_query.json",
-  "title": "GET /api/history query string",
+  "title": "GET /api/history query string (deviceId is handled separately)",
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "from": {
-      "$ref": "common.json#/$defs/isoTime"
-    },
-    "to": {
-      "$ref": "common.json#/$defs/isoTime"
-    },
-    "resolution": {
-      "enum": [
-        "auto",
-        "raw",
-        "5m",
-        "15m",
-        "1h",
-        "1d"
-      ]
-    },
-    "sessionId": {
-      "type": "string",
-      "pattern": "^\\d{1,10}$"
-    },
-    "limit": {
-      "type": "string",
-      "pattern": "^\\d{1,5}$"
-    },
-    "cursor": {
-      "$ref": "common.json#/$defs/isoTime"
-    }
+    "from": { "$ref": "common.json#/$defs/time" },
+    "to": { "$ref": "common.json#/$defs/time" },
+    "interval": { "enum": ["raw", "15m", "1h", "1d"] }
   }
 }

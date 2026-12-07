@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aqua-quality.local/schemas/rest_profile_request.json",
+  "title": "POST /api/profile body",
+  "type": "object",
+  "required": ["profileId"],
+  "additionalProperties": false,
+  "properties": { "profileId": { "$ref": "common.json#/$defs/profileId" } }
+}

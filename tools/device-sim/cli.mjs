@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
  * SIMULATED AQua Quality device for demos and backend/dashboard testing.
- * All published data carries "simulated": true and is synthetic — never real water data.
+ * All published data carries "simulated": true and is synthetic, never real water data.
  *
  *   node tools/device-sim/cli.mjs --url mqtt://127.0.0.1:1883 --device aqua-01 \
- *        --username aqua-device-aqua-01 --password '...' [--interval 5] [--profile aquarium] [--generation 1]
+ *        --username aqua-device-aqua-01 --password '...' [--interval 5] [--profile aquarium]
  *
  * For TLS brokers use mqtts://host:8883 and --ca /path/to/ca.crt. Credentials may also come from
  * AQUA_SIM_USERNAME / AQUA_SIM_PASSWORD environment variables.
@@ -23,9 +23,6 @@ const { values } = parseArgs({
     ca: { type: 'string' },
     interval: { type: 'string', default: '5' },
     profile: { type: 'string', default: 'aquarium' },
-    generation: { type: 'string', default: '1' },
-    session: { type: 'string', default: '1' },
-    seq: { type: 'string', default: String(Math.floor(Date.now() / 1000)) },
   },
 });
 
@@ -36,15 +33,13 @@ const sim = new SimDevice({
   username: values.username,
   password: values.password,
   profileId: values.profile,
-  generation: Number(values.generation),
-  sessionId: Number(values.session),
-  seqStart: Number(values.seq),
   connect: (url, opts) => mqtt.connect(url, { ...opts, ca, rejectUnauthorized: true }),
   log: (m) => console.log(m),
 });
 
 console.log(`[SIMULATED DEVICE] ${values.device} -> ${values.url} every ${values.interval}s (synthetic data, simulated=true)`);
 await sim.start();
+await sim.publishForecast();
 const stop = sim.runLoop({ intervalMs: Number(values.interval) * 1000 });
 const quit = async () => {
   stop();

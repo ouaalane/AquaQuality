@@ -1,4 +1,4 @@
-// connection.h - Wi-Fi + secure MQTT connection to the server.
+// connection.h - Wi-Fi + MQTT (over WebSocket, ws://<server>/mqtt) connection to the server.
 //
 // MQTT topics (DEVICE_ID = "aqua-01"):
 //   aqua/aqua-01/telemetry  device -> server   one reading per minute

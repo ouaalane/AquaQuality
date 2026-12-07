@@ -1,18 +1,157 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aqua-quality.local/schemas/telemetry.json",
-  "title": "Device -> backend live raw measurement record (aqua/<dev>/telemetry)",
-  "allOf": [
-    {
-      "$ref": "common.json#/$defs/envelopeBase"
-    }
+  "title": "aqua/<dev>/telemetry (device -> backend), one reading per minute",
+  "type": "object",
+  "required": [
+    "deviceId",
+    "simulated",
+    "time",
+    "profileId",
+    "values",
+    "sensorStatus",
+    "waterLevel",
+    "qualityIndex",
+    "severity",
+    "alarm",
+    "diagnostics"
   ],
+  "additionalProperties": false,
   "properties": {
-    "kind": {
-      "const": "telemetry"
+    "deviceId": {
+      "$ref": "common.json#/$defs/deviceId"
     },
-    "payload": {
-      "$ref": "common.json#/$defs/telemetryPayload"
+    "simulated": {
+      "type": "boolean"
+    },
+    "time": {
+      "$ref": "common.json#/$defs/time"
+    },
+    "profileId": {
+      "$ref": "common.json#/$defs/profileId"
+    },
+    "values": {
+      "type": "object",
+      "required": [
+        "ph",
+        "temperature",
+        "tds",
+        "turbidity"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ph": {
+          "$ref": "common.json#/$defs/number"
+        },
+        "temperature": {
+          "$ref": "common.json#/$defs/number"
+        },
+        "tds": {
+          "$ref": "common.json#/$defs/number"
+        },
+        "turbidity": {
+          "$ref": "common.json#/$defs/number"
+        }
+      }
+    },
+    "sensorStatus": {
+      "type": "object",
+      "required": [
+        "ph",
+        "temperature",
+        "tds",
+        "turbidity"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ph": {
+          "$ref": "common.json#/$defs/sensorStatus"
+        },
+        "temperature": {
+          "$ref": "common.json#/$defs/sensorStatus"
+        },
+        "tds": {
+          "$ref": "common.json#/$defs/sensorStatus"
+        },
+        "turbidity": {
+          "$ref": "common.json#/$defs/sensorStatus"
+        }
+      }
+    },
+    "waterLevel": {
+      "type": "object",
+      "required": [
+        "state",
+        "rawMv"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "low",
+            "normal"
+          ]
+        },
+        "rawMv": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "cm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Level converted to cm (firmware calibration); input of the water level forecast"
+        }
+      }
+    },
+    "qualityIndex": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "severity": {
+      "$ref": "common.json#/$defs/severity"
+    },
+    "alarm": {
+      "type": "boolean"
+    },
+    "diagnostics": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": [
+          "parameter",
+          "problem",
+          "severity",
+          "value",
+          "limit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "parameter": {
+            "$ref": "common.json#/$defs/parameter"
+          },
+          "problem": {
+            "$ref": "common.json#/$defs/problem"
+          },
+          "severity": {
+            "$ref": "common.json#/$defs/severity"
+          },
+          "value": {
+            "$ref": "common.json#/$defs/number"
+          },
+          "limit": {
+            "$ref": "common.json#/$defs/number"
+          }
+        }
+      }
     }
   }
 }

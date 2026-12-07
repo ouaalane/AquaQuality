@@ -7,6 +7,7 @@
 // The four water parameters, always in this order.
 enum Parameter { PH = 0, TEMPERATURE = 1, TDS = 2, TURBIDITY = 3, WATER_LEVEL = 4 };
 const int PARAMETER_COUNT = 4;  // pH, temperature, TDS, turbidity (water level is separate)
+const int SERIES_COUNT = 5;     // the 4 parameters + water level in cm (hourly history, forecasts)
 
 // Names used in JSON messages, CSV files and logs.
 inline const char* parameterName(int p) {
@@ -32,6 +33,7 @@ struct SensorValue {
 struct WaterLevel {
   int rawMv = 0;      // voltage of the level strip
   bool isLow = false;
+  float cm = NAN;     // level converted to cm (config.h calibration), NAN if unreadable
 };
 
 // Everything measured in one cycle.

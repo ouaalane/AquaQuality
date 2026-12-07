@@ -1,0 +1,3 @@
+# Files executed or parsed on Linux (VPS, ESP32 tests) must keep LF line endings.
+*.sh text eol=lf
+deploy/** text eol=lf

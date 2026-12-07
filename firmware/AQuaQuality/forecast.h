@@ -1,84 +1,114 @@
-// forecast.h - turns minute readings into a forecast of the next hours / days.
+// forecast.h - Random Forest forecast of the next hours / days, computed on the ESP32.
 //
-//   minute readings --> BucketAverager --> 15-minute averages --> History (last 14 days)
-//                                                                     |
-//                                     makeForecast(): Holt model per parameter
-//                                     + fuzzy assessment of each predicted point
+//   HourlyHistory --> features (last 72 h) --> model of (environment, sensor) on the SD card
+//                                               --> predicted hourly means, 1..H hours ahead
 //
-// The further we look ahead, the more history we need:
-//   1 day of history  -> forecast up to 3 hours
-//   3 days            -> up to 24 hours
-//   7 days            -> up to 3 days
-//   14 days           -> up to 7 days
+// The models are run ONE SENSOR AT A TIME (ForecastJob::step), so only one model is being read
+// and only one tree is in RAM at any moment. A missing or broken model only affects its sensor.
+//
+// Horizon H grows with the uninterrupted history of the current water (per sensor):
+//   3 days -> 24 h,  7 days -> 72 h,  14 days -> 168 h
+// and is also limited by the horizon each model was validated for (model header).
+//
+// Plain C++ (no Arduino code): the SD card is reached through the ModelSource interface.
 #pragma once
 #include "data_types.h"
+#include "hourly_history.h"
 #include "profiles.h"
+#include "rf_model.h"
 
-const uint32_t BUCKET_SECONDS = 15 * 60;
+const int FORECAST_MAX_HOURS = RF_MAX_OFFSETS;  // 168
+const int FORECAST_SENSORS = SERIES_COUNT;      // pH, temperature, TDS, turbidity, water level (cm)
+const int ENVIRONMENT_COUNT = 4;                // = PROFILE_COUNT (environment id = profile index)
+const int MODEL_SENSOR_COUNT = 5;               // manifest slots per environment (incl. water level)
 
-// Averages one-minute readings into aligned 15-minute buckets (10:00, 10:15, ...).
-class BucketAverager {
- public:
-  // Adds a reading. Returns true when this reading starts a new 15-minute period:
-  // the previous bucket is then complete and available in completedStartUtc/completedAverages.
-  bool add(uint32_t utc, const Measurement& m);
+// ---- Model manifest (/models/manifest.bin) ---------------------------------------------------
 
-  uint32_t completedStartUtc = 0;
-  float completedAverages[PARAMETER_COUNT];  // NAN if not enough good readings
+enum SlotStatus { SLOT_NO_MODEL = 0, SLOT_AVAILABLE = 1, SLOT_EXPERIMENTAL = 2 };
 
- private:
-  void startBucket(uint32_t startUtc);
-  uint32_t startUtc_ = 0;
-  float sum_[PARAMETER_COUNT] = {0, 0, 0, 0};
-  int count_[PARAMETER_COUNT] = {0, 0, 0, 0};
+struct ManifestSlot {
+  uint8_t status = SLOT_NO_MODEL;
+  uint16_t modelVersion = 0;
+  uint32_t payloadCrc = 0;
+  uint32_t fileSize = 0;
 };
 
-// The last 14 days of 15-minute averages, oldest first, one array per parameter.
-// It is a plain block of memory so it can be saved to the SD card as is.
-class History {
- public:
-  static const int CAPACITY = 14 * 96;  // 96 buckets per day
-
-  // Adds the averages of one bucket. A short gap (<= 1 hour) is filled by repeating the
-  // last values; a longer gap or a bucket with a missing value restarts the history.
-  void add(uint32_t bucketStartUtc, const float averages[PARAMETER_COUNT]);
-  void clear() { count_ = 0; lastBucketUtc_ = 0; }
-
-  int count() const { return count_; }
-  float hours() const { return count_ / 4.0f; }
-  uint32_t lastBucketUtc() const { return lastBucketUtc_; }
-  const float* series(int parameter) const { return values_[parameter]; }
-
- private:
-  void append(const float averages[PARAMETER_COUNT]);
-  int count_ = 0;
-  uint32_t lastBucketUtc_ = 0;
-  float values_[PARAMETER_COUNT][CAPACITY];
+struct Manifest {
+  bool loaded = false;  // false: missing/corrupted manifest -> every model is "model_missing"
+  ManifestSlot slots[ENVIRONMENT_COUNT][MODEL_SENSOR_COUNT];
 };
 
-// ---- Forecast result ---------------------------------------------------------------
+// Decodes manifest.bin ("AQMF", version 1, 20 slots of 16 B, CRC-32). False if invalid.
+bool parseManifest(const uint8_t* data, int length, Manifest& manifest);
 
-struct ForecastPoint {
+// Access to the model files (SD card on the ESP32, memory/files in the PC tests).
+class ModelSource {
+ public:
+  virtual ~ModelSource() {}
+  virtual bool storageAvailable() = 0;
+  virtual const Manifest& manifest() = 0;
+  virtual ByteReader* open(int environment, int sensor) = 0;  // nullptr if the file is missing
+  virtual void close() = 0;                                   // closes the file opened last
+};
+
+// ---- Forecast result ---------------------------------------------------------------------------
+
+enum SensorForecastStatus { FC_UNAVAILABLE, FC_AVAILABLE, FC_EXPERIMENTAL };
+const char* sensorForecastStatusName(SensorForecastStatus s);
+
+struct SensorForecast {
+  SensorForecastStatus status = FC_UNAVAILABLE;
+  const char* reason = "not_enough_history";  // nullptr when there is nothing to explain
+  uint16_t modelVersion = 0;
+  int count = 0;  // number of predicted hours (before truncation to the common horizon)
+  float values[FORECAST_MAX_HOURS];
+};
+
+// Earliest predicted crossing of a profile limit (only from validated "available" sensors).
+struct UrgentForecast {
+  bool present = false;
   int hoursAhead = 0;
-  uint32_t utc = 0;  // time of the predicted point
-  float values[PARAMETER_COUNT];
-  float qualityIndex = NAN;
-  Severity severity = FAULT;
+  Parameter parameter = PH;
+  Problem problem = TOO_HIGH;
+  Severity severity = WARNING;
+  float value = NAN, limit = NAN;
 };
-
-const int MAX_FORECAST_POINTS = 9;
 
 struct Forecast {
   uint32_t createdUtc = 0;
-  bool available = false;
-  const char* reason = "not_enough_history";  // why it is not available
-  float historyHours = 0;
-  int pointCount = 0;
-  ForecastPoint points[MAX_FORECAST_POINTS];
+  uint32_t originUtc = 0;  // end of the last complete hour used as input
+  int profileIndex = 0;
+  int historyHours = 0;
+  int horizonHours = 0;    // same for every sensor that has values
+  bool available = false;  // at least one sensor has values
+  const char* reason = "not_enough_history";
+  SensorForecast sensors[FORECAST_SENSORS];
+  UrgentForecast urgent;
 };
 
-// How far ahead (in hours) we may forecast with this much history (0 = not yet).
-int forecastHorizonHours(float historyHours);
+// Folder of the models of an environment: natural_freshwater, aquarium, aquaculture, swimming_pool.
+const char* environmentName(int profileIndex);
 
-// Fits one Holt model per parameter and predicts the points up to the allowed horizon.
-Forecast makeForecast(const History& history, const Profile& profile, uint32_t nowUtc);
+// History needed for a horizon (0 = no forecast yet).
+int horizonForHistory(int runHours);
+
+// An "unavailable" forecast (after a reset, without time, ...).
+void makeUnavailableForecast(Forecast& f, int profileIndex, uint32_t nowUtc, const char* reason);
+
+// Runs the models sensor by sensor. Usage: start(), then step() until it returns true.
+class ForecastJob {
+ public:
+  void start(const HourlyHistory& history, int profileIndex, uint32_t nowUtc, Forecast& out);
+  bool step(ModelSource& models);  // processes one sensor; true when the forecast is complete
+  bool running() const { return running_; }
+  void cancel() { running_ = false; }
+
+ private:
+  void runSensor(ModelSource& models, int sensor);
+  void finish();
+
+  const HourlyHistory* history_ = nullptr;
+  Forecast* out_ = nullptr;
+  int next_ = 0;
+  bool running_ = false;
+};

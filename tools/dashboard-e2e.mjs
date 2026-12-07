@@ -42,10 +42,10 @@ try {
   check('latest measurements render with units', tiles, (tiles || await text('#tiles')).replace(/\s+/g, ' ').slice(0, 160));
   check('SIMULATED badge visible', await page.$eval('#pill-sim', (e) => !e.hidden && getComputedStyle(e).display !== 'none' && /simulated/i.test(e.innerText)).catch(() => false));
   check('device online shown', await until(async () => /online/i.test(await text('#pill-device'))), await text('#pill-device'));
-  const seq1 = await page.evaluate(() => document.querySelector('#ms-time')?.innerText);
+  const time1 = await page.evaluate(() => document.querySelector('#ms-time')?.innerText);
   await sleep(5000);
-  const seq2 = await page.evaluate(() => document.querySelector('#ms-time')?.innerText);
-  check('live telemetry updates without reload', seq1 !== seq2, `${seq1} -> ${seq2}`);
+  const time2 = await page.evaluate(() => document.querySelector('#ms-time')?.innerText);
+  check('live telemetry updates without reload', time1 !== time2, `${time1} -> ${time2}`);
   // 2. History charts from /api/history.
   const charts = await until(async () => page.$$eval('#charts svg polyline.mean', (p) => p.filter((x) => (x.getAttribute('points') || '').split(' ').length > 10).length));
   check('history charts drawn from /api/history', charts >= 4, `${charts} mean lines with >10 points`);
@@ -57,64 +57,67 @@ try {
   }));
   check('chart axis labels distinct and non-overlapping', labels.every((l) => !l.dupY && !l.overlap), JSON.stringify(labels));
 
-  // 3. Forecast urgent card from live_forecast: publish a predicted Warning (SIMULATED).
+  // 3. Forecast from the device topic: make the SIMULATED forecast cross the aquarium warning limit (28 °C).
   const sim = stack.sim;
-  sim.offline = true;
-  const f = await sim.forecastCycle(true);
-  f.checkpoints[3].assessment = { qualityIndex: 52, severity: 'warning', codes: ['TEMP_TOO_HIGH'] };
-  f.urgent = { type: 'predicted', label: '+15h', targetTime: f.checkpoints[3].targetTime, severity: 'warning', reason: 'TEMP_TOO_HIGH', horizonHours: 15 };
-  sim.offline = false;
-  await sim.publishLatestForecast();
-  const urgent = await until(async () => { const t = await text('#urgent'); return /15\s?h|TEMP|temperature/i.test(t) ? t : null; });
-  check('urgent card shows earliest predicted anomaly (live_forecast)', urgent, (urgent || await text('#urgent')).replace(/\s+/g, ' ').slice(0, 160));
-  check('forecast panel labelled provisional', /provisional|experimental/i.test(await text('#forecast')));
+  sim.state.temperature = 27;
+  sim.trend.temperature = 0.3; // +0.3 °C per hour -> 28.2 °C after 4 h
+  await sim.publishForecast();
+  const urgentRe = /temperature too high/i;
+  const urgent = await until(async () => { const t = await text('#urgent'); return urgentRe.test(t) ? t : null; });
+  check('urgent card shows the predicted limit crossing (live forecast)', urgent, (urgent || await text('#urgent')).replace(/\s+/g, ' ').slice(0, 160));
+  check('urgent card says a forecast is not a guarantee', /not a guarantee/i.test(await text('#urgent')));
+  // reasons, model and environment sit behind "How this forecast works": open it like a user would
+  await page.evaluate(() => document.querySelector('#forecast .fc-more summary').click()); // in-page click: the panel re-renders on live data
+  const fcText = await text('#forecast');
+  check('forecast panel: Random Forest computed on the device', /Random Forest forecast computed on the device/i.test(fcText));
+  check('forecast panel: no Holt wording', !/holt/i.test(await page.evaluate(() => document.body.innerText)));
+  check('forecast panel: experimental and unavailable sensors labelled',
+    /experimental – not validated, not used for warnings/i.test(fcText) && /outside the training range/i.test(fcText) && /unavailable/i.test(fcText) && /no trained model/i.test(fcText),
+    fcText.replace(/\s+/g, ' ').slice(0, 200));
+  check('forecast panel: environment shown', /Environment\s*Aquarium/i.test(fcText));
+  const dashed = await page.$$eval('#forecast svg polyline.predicted', (p) => p.length);
+  check('predicted values drawn as dashed lines', dashed >= 2, `${dashed} predicted lines`);
   await page.reload({ waitUntil: 'domcontentloaded' });
-  const urgent2 = await until(async () => { const t = await text('#urgent'); return /15\s?h|TEMP|temperature/i.test(t) ? t : null; });
+  const urgent2 = await until(async () => urgentRe.test(await text('#urgent')));
   check('urgent card restored from /api/forecast after reload', urgent2);
   if (shots) await page.screenshot({ path: path.join(shots, 'live-desktop.png'), fullPage: true });
 
-  // 4. Environment change: pending until the device config_ack, then applied.
+  // 4. Environment change: pending until the device status confirms it.
+  await page.evaluate(() => document.querySelector('#forecast .fc-more summary').click()); // in-page click: the panel re-renders on live data // reopen the details after the reload (state survives re-renders)
   await page.click('#env-grid button[data-profile="aquaculture"]');
   await page.waitForSelector('#dlg-config[open]');
   await page.click('#dlg-config button[value="confirm"]');
-  await page.waitForSelector('#dlg-token[open]');
-  await page.type('#token-input', stack.adminToken);
-  await page.click('#dlg-token button[value="ok"]');
-  const sawPending = await until(async () => /pending|waiting|submitting|confirm/i.test(await text('#env-note') + await text('#env-grid')), 5000, 20);
-  console.log(`INFO  environment pending state ${sawPending ? 'observed' : 'not observed (device ACK faster than polling)'}`);
   const applied = await until(async () => {
     const st = await page.evaluate(() => fetch('/api/status').then((r) => r.json()));
-    const ui = await text('#env-grid');
-    return st.activeProfile?.profileId === 'aquaculture' && !st.pendingConfig && /aquaculture/i.test(ui) ? ui : null;
+    return st.status?.profileId === 'aquaculture'
+      && await page.$eval('#env-grid button[data-profile="aquaculture"]', (b) => b.getAttribute('aria-pressed') === 'true').catch(() => false);
   });
-  check('environment applied after device ACK (backend + UI)', applied);
-  check('UI marks aquaculture active', await page.$eval('#env-grid button[data-profile="aquaculture"]', (b) => b.getAttribute('aria-pressed') === 'true' || /active/i.test(b.className + b.innerText)).catch(() => false));
+  check('environment applied after the device status confirms it (backend + UI)', applied);
+  const envShown = await until(async () => /Environment\s*Aquaculture/i.test(await text('#forecast')));
+  check('forecast of the new environment shown', envShown, (await text('#forecast')).replace(/\s+/g, ' ').slice(0, 120));
 
   // 5. Water replaced: cancel does nothing.
-  const genBefore = (await page.evaluate(() => fetch('/api/status').then((r) => r.json()))).generation;
   await page.click('#btn-reset');
   await page.waitForSelector('#dlg-reset[open]');
   await page.click('#dlg-reset button[value="cancel"]');
-  await sleep(1500);
-  const afterCancel = await page.evaluate(() => fetch('/api/status').then((r) => r.json()));
-  check('Cancel has no effect', afterCancel.generation === genBefore && !afterCancel.reset, `generation ${afterCancel.generation}`);
+  await sleep(1000);
+  const histOf = () => page.evaluate(() => fetch(`/api/history?interval=raw&from=${new Date(Date.now() - 864e5).toISOString()}`).then((r) => r.json()));
+  const beforeCount = (await histOf()).points.length;
+  check('Cancel has no effect', beforeCount > 100 && !(await text('#reset-state')), `${beforeCount} readings kept`);
   // Confirm.
   await page.click('#btn-reset');
   await page.waitForSelector('#dlg-reset[open]');
-  const disabled = await page.$eval('#reset-confirm', (b) => b.disabled);
-  check('destructive confirm disabled until acknowledged', disabled);
+  check('destructive confirm disabled until acknowledged', await page.$eval('#reset-confirm', (b) => b.disabled));
   await page.click('#reset-ack');
   await page.click('#reset-confirm');
-  const pendingSeen = await until(async () => /pending|progress|waiting|removing/i.test(await text('#reset-state') + await text('#reset-banner') + await text('#urgent')), 8000, 20);
-  console.log(`INFO  reset pending state ${pendingSeen ? 'observed' : 'not observed (device ACK faster than polling)'}`);
-  const done = await until(async () => /complete|applied|done/i.test(await text('#reset-state')), 30000);
-  check('reset completed (SD + MongoDB confirmed)', done, (await text('#reset-state')).replace(/\s+/g, ' ').slice(0, 140));
-  const st2 = await page.evaluate(() => fetch('/api/status').then((r) => r.json()));
-  check('new generation active', st2.generation === genBefore + 1, `generation ${st2.generation}`);
-  const hist = await page.evaluate(() => fetch(`/api/history?resolution=raw&from=${new Date(Date.now() - 864e5).toISOString()}&to=${new Date().toISOString()}`).then((r) => r.json()));
-  check('pre-reset history deleted (history now belongs to the new generation)', hist.generation === st2.generation && hist.points.length < 30, `${hist.points.length} raw points in generation ${hist.generation}`);
+  const done = await until(async () => /completed/i.test(await text('#reset-state')), 15000);
+  check('water replaced completed', done, (await text('#reset-state')).replace(/\s+/g, ' ').slice(0, 140));
+  const after = (await histOf()).points.length;
+  check('previous readings deleted', after < 30 && after < beforeCount, `${after} readings left (new ones only)`);
+  const unavailable = await until(async () => /not enough history/i.test(await text('#forecast')), 15000);
+  check('forecast restarts (unavailable: not enough history)', unavailable);
   const fresh = await until(async () => { const t = await text('#tiles'); return /pH/.test(t) && /ppm/.test(t) ? t : null; }, 20000);
-  check('new data arrives after reset', fresh);
+  check('new data arrives after water replaced', fresh);
 
   // 6. Mobile 360 px.
   await page.setViewport({ width: 360, height: 800 });

@@ -31,10 +31,14 @@ check_local 27017 mongod
 check_local 1883 "mosquitto (backend)"
 check_local 9001 "mosquitto (websockets)"
 check_local "$HTTP_PORT" backend
-if [ -n "$(listening 8883)" ]; then ok "mosquitto TLS :8883 listening"; else bad "mosquitto TLS :8883 not listening (certificate missing?)"; fi
+if [ -n "$(listening 8883)" ]; then ok "mosquitto device listener :8883 listening"; else bad "mosquitto :8883 not listening (certificate missing?)"; fi
 
 echo "backend:"
-if out="$(curl -fsS --max-time 5 "http://127.0.0.1:${HTTP_PORT}/api/health" 2>&1)"; then ok "/api/health $out"; else bad "/api/health: $out"; fi
+if out="$(curl -fsS --max-time 5 "http://127.0.0.1:${HTTP_PORT}/api/health" 2>&1)" && echo "$out" | jq -e '.mqtt and .mongo' >/dev/null 2>&1; then
+  ok "/api/health $out"
+else
+  bad "/api/health (backend down, or MQTT/MongoDB not connected): $out"
+fi
 
 echo "nginx:"
 if nginx -t >/dev/null 2>&1; then ok "configuration valid"; else bad "nginx -t failed"; fi

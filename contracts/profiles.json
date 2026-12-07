@@ -20,7 +20,7 @@
     {
       "id": "normal_water",
       "version": 1,
-      "label": "Normal Water",
+      "label": "Natural Freshwater",
       "summary": "General physicochemical monitoring of fresh water. Not a drinking-water certification.",
       "limitations": [
         "No microbiological, chemical-contaminant, chlorine or heavy-metal measurement: never indicates potable or pathogen-free water.",

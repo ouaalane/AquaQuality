@@ -1,65 +1,81 @@
 # Engineering verification record (not a formal test campaign)
 
-Everything below was executed on a Windows 11 development machine on 2026-11-27. **All sensor
-inputs were simulated.** No ESP32, sensor, SD card, Mosquitto or MongoDB server, Nginx or VPS was
-used. Simulator evidence is not hardware evidence.
+* **Date and machine:** executed on a Windows 11 development machine on 2026-11-27, after the
+  Random Forest migration; re-run on 2026-11-28 with the 20 models (new public and simulated data,
+  water level forecast).
+* **What was used:** sensor inputs were simulated, and the models were evaluated on public USGS
+  river data. No ESP32, sensor, SD card, Mosquitto, MongoDB server, Nginx or VPS was used.
+  Simulator and PC evidence are not hardware evidence.
 
 ## Commands and actual results
 
 | # | Command | Result |
 |---|---|---|
-| 1 | `node tools/gen-profiles.mjs --check` | profiles_data.h up to date |
-| 2 | `bash tests/host/run.sh` (g++ 14.2, MSYS2 ucrt64, `-static`) | **189 checks passed, 0 failed** |
-| 3 | same script, wire step: firmware `wire_json.cpp` + ArduinoJson 7.2.1 on host → 12 messages validated with the backend's `ContractValidator` against `contracts/schemas` | **all valid**; largest = 60-day worst-case forecast 17 936 B (limit 32 KiB) |
-| 4 | `cd backend && npm test` (tsc strict build; node:test; aedes + mongodb-memory-server, test-only) | **34 tests, 34 pass** (22 unit, 11 end-to-end with the simulated device, 1 firmware-wire ingestion test) |
-| 5 | `arduino-cli compile --fqbn esp32:esp32:esp32` (arduino-cli 1.6.0, core esp32:esp32 4.0.0, MQTT 2.5.2, ArduinoJson 7.2.1, OneWire 2.3.8; placeholder `secrets.h` in a build copy) | **success**: 1 222 535 B flash (93 % of default 1.25 MB app partition), 114 204 B static RAM (34 %). Only warnings come from the OneWire library. With `PartitionScheme=min_spiffs` (recommended): 1 222 567 B = **62 %** of 1.97 MB. |
-| 6 | `bash -n` on every deploy script (+ ShellCheck 0.11 by the deploy fork) | pass |
-| 7 | `node --check` on every dashboard JS file; headless Chrome in demo mode at 1280/390/360 px, dark mode | pass, no horizontal overflow, no JS errors |
-| 8 | `node tools/dev-stack.mjs` + `node tools/dashboard-e2e.mjs` (dev only: in-memory MongoDB, aedes TCP+WebSocket `/mqtt`, real backend, simulated device, single-origin static server; headless Chrome via puppeteer-core) | **20/20 checks pass** in LIVE mode: MQTT/WSS connect, measurements with units/validity, SIMULATED badge, online state, live updates, history chart from REST, predicted-warning urgent card from live and REST forecast, environment change pending → applied only after device `config_ack`, Water replaced cancel = no effect / confirm → pending → generation 2 with empty history → new data, 360 px no overflow, no console errors |
+| 1 | `python tools/ml/cli.py audit` + `train` on `AQua_Training_Data_v2` (Python 3.10, scikit-learn 1.5.2, numpy 2.1.1, pandas 2.2.3) | 63 sources audited, **20/20 slots READY**; 20 models trained and exported (10-61 KB each, 745 KB in total): 6 AVAILABLE, 14 EXPERIMENTAL |
+| 2 | `python -m pytest tools/ml/tests -q` | **14 passed** |
+| 3 | `bash tests/host/run.sh` (g++ 14.2 MSYS2 ucrt64, ArduinoJson 7.2.1 headers) | **121 checks passed, 0 failed** (parity on all 20 models), then the wire check: **7/7 firmware messages valid**; largest forecast message 7 625 B |
+| 4 | `cd backend && npm run build && npm test` (node:test, aedes, mongodb-memory-server) | **14 tests, 14 pass** |
+| 5 | `node --check` on dashboard JS, `tools/*.mjs`, `tools/device-sim/*.mjs` | pass |
+| 6 | `node tools/dashboard-e2e.mjs` (dev stack + headless Chrome; run by the porting sub-task) | 25/25 checks reported passing; not re-run for this record |
+| 7 | `arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs` (arduino-cli 1.6.0, esp32 core 4.0.0, MQTT 2.5.2, ArduinoJson 7.2.1, OneWire 2.3.8; placeholder `secrets.h`) | **success**. 1 189 330 B flash (60 %). Static RAM 66 156 B (with the water level series). Before the migration: 1 180 608 B flash and ~74 KB static RAM |
 
-## What the host checks exercise (tests/host/test_main.cpp)
+## What the host checks exercise
 
-* **FIS**: normal/excellent, critical, overlap region (2 rules), far-outside shoulder, exact
-  breakpoint, incomplete input, zero activation (profile with a membership gap), consequent
-  coverage for all four profiles, every one of the 81 rules reachable, membership edge semantics.
-* **Assessment**: critical diagnostic overrides index, all four abnormal parameters reported,
-  unconfigured pH → unknown/fault with no score, level low/unknown, range-insufficiency note,
-  future assessment without water level.
-* **Alarm hysteresis**: immediate activation, margin-aware recovery, counter reset on missing
-  input, OFF exactly at the third qualifying cycle, sensor fault activation, level recovery.
-* **Holt**: constant series, linear trend + damping bound, damped sum, gap propagation, bounded
-  optimiser.
-* **Horizon**: every tier boundary (95/96, 287/288, …, 11 519/11 520, > 120 d cap), enabled vs
-  candidate gating incl. non-approvable values, checkpoint step conversion, no duplicate +24 h,
-  64 checkpoints at 60 d.
-* **Records**: raw/summary round trip, CRC corruption detection, count-weighted merge
-  (7.667 vs mean-of-means 7.5), min/max preservation, critical severity preserved.
-* **Sensor adapters**: linear conversion, saturation, verified-range limit (out_of_range, no
-  clipping), uncalibrated raw-only, unconfigured pH conditioning, TDS temperature compensation and
-  missing temperature, DS18B20 −127/85 °C/absent, level hysteresis and immersion only when verified.
-* **Archive** (simulated 4 MiB card): append, reboot recovery of open chunk and ACK ledger,
-  oldest-first pending collection, incomplete tail record (bytes untouched, chunk closed),
-  compaction at 95 % → bytes reduced, pressure reported when 20 % is unreachable, newest 14 days
-  stay raw, no session mixing, record coverage conserved (summaries + raw = all records),
-  interrupted compaction scratch removed, lost manifest rebuilt without deleting files,
-  generation switch deletes old generation and keeps new data, duplicate switch harmless,
-  in-flight chunk protected from compaction.
-* **Forecast**: < 1 day unavailable, unknown time, 1-day tier (3 h, 3 checkpoints), strict gap
-  shrinks history, under-covered bucket (11 < 12), session isolation, 14-day rising temperature →
-  7 d enabled and earliest predicted TEMP_TOO_HIGH, rolling-origin metrics present, 10-day tier
-  needs approval, stale origin, profile change forces refit.
-* **Latest-only store**: replacement, stale ACK ignored, exact ACK, new snapshot pending again,
-  torn write of the next slot → previous snapshot recovered, ≤ 2 slot files, model round trip,
-  reset removes snapshot/scratch/model/delivery state.
+* **Unchanged subsystems:** fuzzy memberships, assessment (critical, fault, low level), alarm
+  hysteresis.
+* **Hourly history:**
+  * end-labelled hours;
+  * the 72 h window, oldest first;
+  * an hour with < 40 readings resets the run (no filling);
+  * a missing hour resets the run;
+  * a broken sensor does not stop the others;
+  * save/load round trip, a corrupted file rejected, the clock going backwards.
+* **Features:** a straight line (lags, slope, rolling statistics); a missing hour gives no features.
+* **Parity (golden vectors from scikit-learn), per deployed model:**
+  * C++ features are **bit-identical** to Python's;
+  * C++ predictions equal scikit-learn's, worst absolute difference: pH 4.7e-7, temperature
+    9.5e-7, TDS 2.8e-5 (on values around 500 ppm);
+  * tree streaming from a file equals whole-model loading from RAM, byte for byte.
+* **Corrupted models refused:** wrong magic, unsupported version, header CRC, payload CRC,
+  truncated file, invalid node reference (with a valid CRC), more offsets than validated.
+* **Forecast job:**
+  * a valid manifest with only trained slots;
+  * a corrupted manifest refused;
+  * **one model file open at a time**;
+  * 4 days of history give 24 h;
+  * a deployed-but-missing file removes only its own sensor;
+  * the aquarium is explicitly "no model";
+  * no SD card; unknown time;
+  * a value outside the training range gives experimental with reason `out_of_training_range`;
+  * an empty history after a reset gives `not_enough_history`;
+  * horizon tiers.
+* **Wire check:** forecast, telemetry and status messages built by the real `messages.cpp` are
+  validated with the backend's own schemas and the extra forecast rules. The worst-case
+  5 × 168 h forecast is 7 625 B, under the 10 KB MQTT send buffer.
+
+## Defect found and fixed during this verification
+
+The wire check showed that the firmware's JSON helpers silently dropped every field they set:
+
+* telemetry `time`, `values`, `qualityIndex` and diagnostic `value`/`limit`;
+* status `sd.usedPercent`;
+* the forecast times and numbers.
+
+**Cause.** In ArduinoJson 7, converting `doc["key"]` to a `JsonVariant` before the key exists
+gives an unbound variant, so `set()` does nothing. The helpers now take the proxy as a template
+parameter. This defect pre-dated the migration (it is present in the baseline commit). It was never
+noticed because no test checked the real firmware's output.
 
 ## Not verified (outstanding)
 
-* Anything on real hardware: sensor readings, ADC calibration, DS18B20 wiring, SD card
-  compatibility and FAT behaviour on power loss, actual Holt fitting time/memory on the ESP32
-  (the firmware logs duration and free heap per forecast cycle for this benchmark), Wi-Fi/TLS
-  connectivity, buzzer/LED drive.
-* Dashboard live mode with failed/rejected config or reset, and the "current issue" urgent card
-  with live faults (the simulator never sends faults); pending states were only briefly visible.
-* Mosquitto ACLs/TLS, Nginx, MongoDB authentication and `deploy/install.sh` on Ubuntu 24.04
-  (scripts only syntax-checked).
-* Calibration, field validation and forecast accuracy. The reference paper's accuracy is not ours.
+* **Anything on real hardware:**
+  * free heap, minimum heap, largest block and per-sensor/total forecast latency (the firmware
+    prints them on the serial monitor);
+  * SD read timing; FAT behaviour on power loss during a snapshot write;
+  * sensor readings and calibration; Wi-Fi/TLS; LED/buzzer.
+* Mosquitto ACLs/TLS, Nginx, MongoDB authentication and `deploy/install.sh` on Ubuntu 24.04. The
+  `deploy/` ACL was updated for the v2 topics but not run.
+* **Forecast accuracy on AQua Quality devices.** The metrics in `tools/ml/reports` come from one
+  US river station, community ThingSpeak channels and weather-driven simulated data (10 slots are
+  trained on simulated data), and do not transfer automatically. The status rule uses each
+  source's test period (2019-H2 for the river, the last 15 % of the other sources).

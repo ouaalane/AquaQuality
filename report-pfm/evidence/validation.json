@@ -1,0 +1,13 @@
+{
+  "pages": 32,
+  "body_pages": 26,
+  "figures": 14,
+  "tables": 18,
+  "words_approx": 11182,
+  "pdf_bytes": 3573588,
+  "docx_bytes": 2572444,
+  "toc_entries": 42,
+  "xml_valid": true,
+  "pdf_bounds_valid": true,
+  "body_start_physical": 7
+}

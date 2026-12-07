@@ -1,0 +1,78 @@
+{
+  "models": 20,
+  "binary_total_bytes": 677200,
+  "available": 6,
+  "available_on_simulation": [
+    "aquarium/turbidity",
+    "aquarium/water_level",
+    "aquaculture/tds"
+  ],
+  "median_samples": 21,
+  "reading_interval_s": 10,
+  "hardware_demo_ms": [
+    681,
+    684
+  ],
+  "sources": [
+    {
+      "path": "firmware\\AQuaQuality\\config.h",
+      "sha256": "b42126deb406f60504f0c9e036e2776da5fbdaeb1f61974d87a84fc159d725e1"
+    },
+    {
+      "path": "firmware\\AQuaQuality\\sensors.cpp",
+      "sha256": "476b027dcaf4379b8eda9bb5d908d5ed4544680e5ec35bf82f7e314fe4c4bd63"
+    },
+    {
+      "path": "firmware\\AQuaQuality\\fuzzy.cpp",
+      "sha256": "a8db96eca0080c05afe2a38f1a94947f01329494134873712155b9be96d3368d"
+    },
+    {
+      "path": "firmware\\AQuaQuality\\assessment.cpp",
+      "sha256": "efde2a26acc2db01307bed8105d5d70046d6d03f6b447cf78693a6d0e3d81685"
+    },
+    {
+      "path": "firmware\\AQuaQuality\\alarm.h",
+      "sha256": "831afbdabd10d6b78a578c1f7d463f13d35f0469926941dce957edebf18fa57f"
+    },
+    {
+      "path": "firmware\\AQuaQuality\\profiles.cpp",
+      "sha256": "c8fed3f7ce3f0241062bac56d67857892175b9ec3b809deac0c242cdb307e8c8"
+    },
+    {
+      "path": "firmware\\AQuaQuality\\forecast.cpp",
+      "sha256": "22912ab70a05d2918c54e30e3364fd791a3a6056e02ceb99810d1f02da7bffc7"
+    },
+    {
+      "path": "firmware\\AQuaQuality\\connection.cpp",
+      "sha256": "e7e9f8d963a24f4f760f8b5e2d3588db025f35ca6b80d56df65db593077476b8"
+    },
+    {
+      "path": "firmware\\AQuaQuality\\storage.cpp",
+      "sha256": "e360b70f0ed5151ee2c43cd10cadd177d358df05aed140baf7bfa17db7677d97"
+    },
+    {
+      "path": "firmware\\AQuaQuality\\timeutil.cpp",
+      "sha256": "780cb7be2b8c03abf01c38b776151eb3d40e15c2c6e25fd12d3f8130159ce44a"
+    },
+    {
+      "path": "contracts\\profiles.json",
+      "sha256": "2cf6c3af2d8642039a841daeaef5ab21f79fe53388798ea736e018520984de8e"
+    },
+    {
+      "path": "models\\registry.json",
+      "sha256": "957bbe4a521d650100eb4e814d800b4b33e3cb67b0683cad1a10944157578df4"
+    },
+    {
+      "path": "build\\esp32-sd-forecast-check.log",
+      "sha256": "743ae25ed3d6929bb92d18ca1a43df372cad6033a9ab226024c250426c862e1f"
+    },
+    {
+      "path": "docs\\verification.md",
+      "sha256": "fc9e4a42f3148b465cc700cf9bcc255eea65bb7710991b892c6e779d32e2c523"
+    },
+    {
+      "path": "tools\\ml\\reports\\source_audit.csv",
+      "sha256": "789528b812f26a9e955c2faf13de2688bb5db780e0370c9315047ae3c3544024"
+    }
+  ]
+}

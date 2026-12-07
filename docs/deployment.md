@@ -34,8 +34,8 @@ No Docker, no custom WebSocket server: the browser speaks MQTT over WebSocket to
 1. An Ubuntu 24.04 LTS VPS with a public IP and SSH access as a sudo user.
 2. A DNS `A`/`AAAA` record (e.g. `aqua.example.org`) pointing at the VPS — required for Let's Encrypt.
 3. The CIDR(s) of the trusted network(s) from which configuration changes and water resets may be
-   requested (e.g. your home/lab public IP `/32`, or a VPN range). Application login is deferred,
-   so mutating API routes are protected by **both** this Nginx allow-list **and** the admin token.
+   requested (e.g. your home/lab public IP `/32`, or a VPN range). There is no login or admin token,
+   so this Nginx allow-list is the **only** protection of the mutating API routes.
 4. A copy of this repository on the server (`git clone` or `rsync`), including `backend/package-lock.json`.
 
 ## 3. Install
@@ -55,7 +55,7 @@ generated secrets, MQTT users, the MongoDB user and certificates.
 
 What it does, in order: base packages → Node.js → MongoDB (loopback bind, create `aqua` DB user, enable
 `authorization`) → `aqua` system user and directories → `/etc/aqua/aqua.env` (from
-`backend/.env.example`, falling back to `deploy/aqua.env.example`; generates `AQUA_ADMIN_TOKEN`) → copies the
+`backend/.env.example`, falling back to `deploy/aqua.env.example`) → copies the
 app to `/opt/aqua`, `npm ci` + build + `npm prune --omit=dev` (requires the lockfile) → Mosquitto
 listeners, ACL (`deploy/scripts/render-acl.sh`) and users (`deploy/scripts/create-mqtt-users.sh`) →
 dashboard `config.js` → Nginx bootstrap site, certbot, full TLS site → systemd units → ufw → health check.
@@ -67,14 +67,12 @@ dashboard `config.js` → Nginx bootstrap site, certbot, full TLS site → syste
 | `MONGO_URL` | generated, `mongodb://aqua:<pw>@127.0.0.1:27017/aqua?authSource=aqua` |
 | `MONGO_DB` | `aqua` (the database the generated MongoDB user is scoped to) |
 | `MQTT_URL` / `MQTT_USERNAME` / `MQTT_PASSWORD` | `mqtt://127.0.0.1:1883`, `aqua-backend`, generated |
-| `AQUA_ADMIN_TOKEN` | generated; required in header `X-Aqua-Admin-Token` for `POST /api/config` and `POST /api/reset` |
 | `AQUA_DEVICE_IDS` | comma-separated device ids |
 | `AQUA_PROFILES_PATH` | `/opt/aqua/contracts/profiles.json` |
 | `HTTP_HOST` / `HTTP_PORT` | `127.0.0.1` / `3000` (never expose the backend directly) |
 | `AQUA_BACKEND_ENTRY` | absolute path of the built entry (from `backend/package.json` `main`) |
 | `AQUA_DOMAIN` | used by the health check |
 
-Read the admin token with `sudo grep AQUA_ADMIN_TOKEN /etc/aqua/aqua.env`. Give it only to operators.
 
 ## 4. TLS certificates
 
@@ -144,8 +142,8 @@ Local development (no server): `node dashboard/serve-dev.mjs 8088` then open
 
 ## 9. Security notes and known limitations
 
-* No application login/roles (deferred). Mutating routes rely on the Nginx allow-list + admin token over
-  HTTPS. Do not widen `AQUA_ADMIN_ALLOW` to `0.0.0.0/0`.
+* No application login, roles or admin token. Mutating routes (environment change, water replaced) rely
+  only on the Nginx allow-list: with `AQUA_ADMIN_ALLOW=0.0.0.0/0` anyone on the internet can use them.
 * Broker: no anonymous access, per-identity least-privilege ACLs, TLS for the only public MQTT port.
 * MongoDB: loopback only, SCRAM authentication, least-privilege `readWrite` user on `aqua`.
 * The scripts were not executed on Ubuntu; package names/repos reflect Ubuntu 24.04 (noble), NodeSource
