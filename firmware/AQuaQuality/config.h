@@ -68,14 +68,18 @@
 // Current pair: matching nominal 1k resistors; a matching 10k pair also gives this ratio.
 #define PH_DIVIDER_RATIO 2.0f
 #define PH_SLOPE   -5.70f
-#define PH_OFFSET  21.34f
+// One-point calibration (2026-12-08): probe in tap water (taken as pH 7.0) gave 3.308 V board output.
+// shortcut: tap water is only ~pH 7 +/- 0.5; redo with pH 4 and pH 7 buffers when available.
+#define PH_OFFSET  25.86f
 // TDS:       DFRobot formula, multiplied by TDS_K_FACTOR (calibrate with a reference solution)
 #define TDS_K_FACTOR 1.0f
 // Turbidity: NTU = A*V^2 + B*V + C   (V = sensor voltage before the divider)
 #define TURBIDITY_A -1120.4f
 #define TURBIDITY_B  5742.3f
 #define TURBIDITY_C -4352.9f
-#define TURBIDITY_DIVIDER_RATIO 1.5f  // sensor volts = pin volts * ratio (10k/20k divider)
+// sensor volts = pin volts * ratio. The 10k/20k divider is 1.5 nominal, but clear tap water gave
+// 2265 mV on the pin (2026-12-08), so the ratio is calibrated to map that to 4.2 V = 0 NTU.
+#define TURBIDITY_DIVIDER_RATIO 1.86f
 // The curve reaches 0 NTU at this sensor voltage: at or above it the water is clear (0 NTU).
 #define TURBIDITY_CLEAR_V 4.2f
 // Water level: a reading below this voltage means the level is LOW.
